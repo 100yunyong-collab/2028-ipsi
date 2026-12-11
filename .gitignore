@@ -1,0 +1,6 @@
+# GitHub Pages 배포용 파일만 추적 (엑셀 원본 및 기타 파일 제외)
+*
+!.gitignore
+!.nojekyll
+!index.html
+!raw_db.js

@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2028학년도 대입전형 검색기</title>
+  <script src="raw_db.js"></script>
+  <style id="printOrientationStyle">
+    @page {
+      size: A4 landscape;
+      margin: 10mm 9mm;
+    }
+  </style>
+  <style>
+    /* ==========================================================================
+       1. Design Tokens (Dark Mode Default + Light Mode Option)
+       ========================================================================== */
+    :root,
+    html[data-theme="dark"] {
+      --bg-body: #090e1a;
+      --bg-gradient: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+                     radial-gradient(circle at 88% 8%, rgba(99, 102, 241, 0.08), transparent 40%);
+      --bg-surface: #111827;
+      --bg-elevated: #172133;
+      --bg-input: #0d1422;
+      --bg-hover: #1d2a40;
+      --bg-table-head: #151f30;
+      --bg-table-stripe: rgba(255, 255, 255, 0.018);
+
+      --border: #233047;
+      --border-strong: #334663;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --text-faint: #64748b;
+
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.35);
+
+      --highlight-bg: rgba(250, 204, 21, 0.22);
+      --highlight-text: #fde047;
+
+      /* 전형유형별 배지 (Dark) */
+      --badge-hakjong-bg: rgba(99, 102, 241, 0.18);
+      --badge-hakjong-fg: #a5b4fc;
+      --badge-hakjong-bd: rgba(129, 140, 248, 0.4);
+
+      --badge-gyogwa-bg: rgba(16, 185, 129, 0.18);
+      --badge-gyogwa-fg: #6ee7b7;
+      --badge-gyogwa-bd: rgba(52, 211, 153, 0.4);
+
+      --badge-nonsul-bg: rgba(245, 158, 11, 0.18);
+      --badge-nonsul-fg: #fcd34d;
+      --badge-nonsul-bd: rgba(251, 191, 36, 0.4);
+
+      --badge-suneung-bg: rgba(244, 63, 94, 0.18);
+      --badge-suneung-fg: #fda4af;
+      --badge-suneung-bd: rgba(251, 113, 133, 0.4);
+
+      --badge-silgi-bg: rgba(168, 85, 247, 0.18);
+      --badge-silgi-fg: #d8b4fe;
+      --badge-silgi-bd: rgba(192, 132, 252, 0.4);
+
+      --badge-etc-bg: rgba(148, 163, 184, 0.16);
+      --badge-etc-fg: #cbd5e1;
+      --badge-etc-bd: rgba(148, 163, 184, 0.35);
+
+      --badge-csat-yes-bg: rgba(56, 189, 248, 0.12);
+      --badge-csat-yes-fg: #7dd3fc;
+      --badge-csat-no-bg: rgba(148, 163, 184, 0.12);
+      --badge-csat-no-fg: #94a3b8;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    html[data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-gradient: none;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-hover: #f1f5f9;
+      --bg-table-head: #f8fafc;
+      --bg-table-stripe: rgba(15, 23, 42, 0.015);
+
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-border: rgba(2, 132, 199, 0.35);
+
+      --highlight-bg: rgba(250, 204, 21, 0.4);
+      --highlight-text: #854d0e;
+
+      --badge-hakjong-bg: #eef2ff;
+      --badge-hakjong-fg: #4338ca;
+      --badge-hakjong-bd: #c7d2fe;
+
+      --badge-gyogwa-bg: #ecfdf5;
+      --badge-gyogwa-fg: #047857;
+      --badge-gyogwa-bd: #a7f3d0;
+
+      --badge-nonsul-bg: #fffbeb;
+      --badge-nonsul-fg: #b45309;
+      --badge-nonsul-bd: #fde68a;
+
+      --badge-suneung-bg: #fff1f2;
+      --badge-suneung-fg: #be123c;
+      --badge-suneung-bd: #fecdd3;
+
+      --badge-silgi-bg: #faf5ff;
+      --badge-silgi-fg: #7e22ce;
+      --badge-silgi-bd: #e9d5ff;
+
+      --badge-etc-bg: #f1f5f9;
+      --badge-etc-fg: #475569;
+      --badge-etc-bd: #cbd5e1;
+
+      --badge-csat-yes-bg: #e0f2fe;
+      --badge-csat-yes-fg: #0369a1;
+      --badge-csat-no-bg: #f1f5f9;
+      --badge-csat-no-fg: #64748b;
+
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+    }
+
+    /* ==========================================================================
+       2. Reset & Base
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-body);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 18px 22px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       3. Header
+       ========================================================================== */
+    .app-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text-primary);
+    }
+
+    .db-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .brand p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      color: #09101d;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-sm {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .select-compact {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       4. Multi-Filter Panel
+       ========================================================================== */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-grid-top {
+      display: grid;
+      grid-template-columns: minmax(250px, 1.1fr) minmax(300px, 1.5fr) minmax(220px, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+    }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-inline input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 34px 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--text-faint);
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .input-clear {
+      position: absolute;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-clear.visible {
+      display: inline-flex;
+    }
+
+    .input-clear:hover {
+      background: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* Multi-University Picker */
+    .univ-picker-btn {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease;
+    }
+
+    .univ-picker-btn:hover,
+    .univ-picker-btn.open {
+      border-color: var(--accent);
+    }
+
+    .univ-picker-btn .caret {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .univ-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 100%;
+      min-width: 340px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      z-index: 90;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .univ-dropdown.open {
+      display: flex;
+    }
+
+    .univ-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .preset-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .univ-search-box {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .univ-search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .univ-checklist {
+      max-height: 240px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 6px;
+      padding-right: 4px;
+    }
+
+    .univ-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-secondary);
+    }
+
+    .univ-check-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .univ-check-item input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .univ-dropdown-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .selected-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .tag-chip button {
+      border: none;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      opacity: 0.8;
+    }
+
+    .tag-chip button:hover {
+      opacity: 1;
+    }
+
+    /* Synonym feedback & quick major chips */
+    .synonym-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .syn-pill {
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 11px;
+    }
+
+    .quick-majors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-majors-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-faint);
+      margin-right: 2px;
+    }
+
+    .major-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .major-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Pill Filter Rows */
+    .filter-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .filter-pill {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-hakjong { background: #818cf8; }
+    .dot-gyogwa { background: #34d399; }
+    .dot-nonsul { background: #fbbf24; }
+    .dot-suneung { background: #fb7185; }
+    .dot-silgi { background: #c084fc; }
+    .dot-etc { background: #94a3b8; }
+
+    .filter-actions-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       5. Status & Breakdown Bar
+       ========================================================================== */
+    .status-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .count-summary {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .count-num {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .capa-sum {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding-left: 8px;
+      border-left: 1px solid var(--border-strong);
+    }
+
+    .breakdown-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .mini-stat {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .selection-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       6. Results Table
+       ========================================================================== */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.8px;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg-table-head);
+      color: var(--text-muted);
+      font-size: 11.8px;
+      font-weight: 700;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+    }
+
+    thead th.sortable:hover {
+      color: var(--accent);
+    }
+
+    .sort-ind {
+      font-size: 10px;
+      margin-left: 3px;
+      opacity: 0.7;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background-color 0.1s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--bg-table-stripe);
+    }
+
+    tbody tr:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody tr.row-selected {
+      background: var(--accent-soft);
+    }
+
+    td {
+      padding: 10px 10px;
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+
+    .col-check {
+      width: 36px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .col-check input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .col-univ {
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      min-width: 92px;
+    }
+
+    .col-period {
+      white-space: nowrap;
+      text-align: center;
+      min-width: 54px;
+    }
+
+    .col-track {
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 150px;
+      max-width: 210px;
+      word-break: keep-all;
+    }
+
+    .col-type {
+      white-space: nowrap;
+      text-align: center;
+      min-width: 78px;
+    }
+
+    .col-dept {
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 150px;
+      max-width: 230px;
+      word-break: keep-all;
+    }
+
+    .col-capa {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-width: 62px;
+    }
+
+    .col-method {
+      min-width: 185px;
+      max-width: 240px;
+      font-size: 12.2px;
+    }
+
+    .col-csat {
+      min-width: 190px;
+      max-width: 260px;
+      font-size: 12.2px;
+    }
+
+    .col-doc,
+    .col-intv {
+      min-width: 150px;
+      max-width: 210px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .cell-clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: keep-all;
+    }
+
+    .print-full-text {
+      display: none;
+    }
+
+    /* Badges */
+    .type-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-hakjong { background: var(--badge-hakjong-bg); color: var(--badge-hakjong-fg); border-color: var(--badge-hakjong-bd); }
+    .badge-gyogwa  { background: var(--badge-gyogwa-bg);  color: var(--badge-gyogwa-fg);  border-color: var(--badge-gyogwa-bd); }
+    .badge-nonsul  { background: var(--badge-nonsul-bg);  color: var(--badge-nonsul-fg);  border-color: var(--badge-nonsul-bd); }
+    .badge-suneung { background: var(--badge-suneung-bg); color: var(--badge-suneung-fg); border-color: var(--badge-suneung-bd); }
+    .badge-silgi   { background: var(--badge-silgi-bg);   color: var(--badge-silgi-fg);   border-color: var(--badge-silgi-bd); }
+    .badge-etc     { background: var(--badge-etc-bg);     color: var(--badge-etc-fg);     border-color: var(--badge-etc-bd); }
+
+    .period-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .period-badge.susi { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+    .period-badge.jeongsi { color: #fda4af; border-color: rgba(251, 113, 133, 0.35); }
+    html[data-theme="light"] .period-badge.susi { color: #0369a1; }
+    html[data-theme="light"] .period-badge.jeongsi { color: #be123c; }
+
+    .csat-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 5px;
+      vertical-align: baseline;
+    }
+
+    .csat-tag.yes {
+      background: var(--badge-csat-yes-bg);
+      color: var(--badge-csat-yes-fg);
+    }
+
+    .csat-tag.no {
+      background: var(--badge-csat-no-bg);
+      color: var(--badge-csat-no-fg);
+    }
+
+    mark.hl {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Pagination Footer */
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg-table-head);
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       7. Detail Modal
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .modal-header h2 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .detail-box-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .detail-box-text {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      line-height: 1.6;
+    }
+
+    .modal-footer {
+      padding: 12px 22px;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       8. Print / PDF Counseling Sheet CSS
+       ========================================================================== */
+    .print-only-header {
+      display: none;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 9pt !important;
+        line-height: 1.35 !important;
+      }
+
+      .app-header,
+      .filter-panel,
+      .status-bar,
+      .table-footer,
+      .modal-overlay,
+      .no-print,
+      .col-check,
+      .app-footer-screen {
+        display: none !important;
+      }
+
+      .app-shell {
+        max-width: none !important;
+        gap: 8px !important;
+      }
+
+      .print-only-header {
+        display: block !important;
+        border: 1.5px solid #1e293b;
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin-bottom: 6px;
+        background: #f8fafc !important;
+      }
+
+      .print-header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1px solid #cbd5e1;
+        padding-bottom: 4px;
+        margin-bottom: 5px;
+      }
+
+      .print-header-top h2 {
+        font-size: 13pt;
+        font-weight: 800;
+        color: #0f172a;
+      }
+
+      .print-header-meta {
+        font-size: 8.5pt;
+        color: #334155;
+      }
+
+      .print-header-sub {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 8.5pt;
+        color: #1e293b;
+      }
+
+      .print-memo-line {
+        margin-top: 5px;
+        padding-top: 4px;
+        border-top: 1px dashed #cbd5e1;
+        font-size: 8.5pt;
+        color: #475569;
+        display: flex;
+        gap: 18px;
+      }
+
+      .table-card {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
+
+      .table-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      table {
+        width: 100% !important;
+        font-size: 8.2pt !important;
+        border-collapse: collapse !important;
+        table-layout: auto !important;
+      }
+
+      thead {
+        display: table-header-group !important;
+      }
+
+      thead th {
+        position: static !important;
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 5px 5px !important;
+        font-size: 8pt !important;
+      }
+
+      .sort-ind {
+        display: none !important;
+      }
+
+      tbody tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        background: #ffffff !important;
+      }
+
+      tbody tr:nth-child(even) {
+        background: #f8fafc !important;
+      }
+
+      td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 4px 5px !important;
+        color: #0f172a !important;
+        word-break: keep-all !important;
+        overflow-wrap: anywhere !important;
+        max-width: none !important;
+        min-width: 0 !important;
+      }
+
+      .col-univ { color: #0f172a !important; font-weight: 700 !important; }
+      .col-dept { color: #1d4ed8 !important; font-weight: 700 !important; }
+      .col-doc, .col-intv { color: #334155 !important; }
+
+      .cell-clamp {
+        display: none !important;
+      }
+
+      .print-full-text {
+        display: inline !important;
+        white-space: normal !important;
+      }
+
+      .type-badge {
+        padding: 1px 5px !important;
+        font-size: 7.5pt !important;
+      }
+
+      .badge-hakjong { background: #eef2ff !important; color: #3730a3 !important; border-color: #a5b4fc !important; }
+      .badge-gyogwa  { background: #ecfdf5 !important; color: #065f46 !important; border-color: #6ee7b7 !important; }
+      .badge-nonsul  { background: #fffbeb !important; color: #92400e !important; border-color: #fcd34d !important; }
+      .badge-suneung { background: #fff1f2 !important; color: #9f1239 !important; border-color: #fda4af !important; }
+      .badge-silgi   { background: #faf5ff !important; color: #6b21a8 !important; border-color: #d8b4fe !important; }
+      .badge-etc     { background: #f1f5f9 !important; color: #334155 !important; border-color: #cbd5e1 !important; }
+
+      .period-badge {
+        background: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
+        padding: 1px 4px !important;
+        font-size: 7.5pt !important;
+      }
+
+      .csat-tag.yes { background: #e0f2fe !important; color: #0369a1 !important; }
+      .csat-tag.no  { background: #f1f5f9 !important; color: #475569 !important; }
+
+      mark.hl {
+        background: #fef08a !important;
+        color: #0f172a !important;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .filter-grid-top {
+        grid-template-columns: 1fr;
+      }
+      .univ-dropdown {
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-top">
+          <h1>2028학년도 대입전형 검색기</h1>
+          <span class="db-pill" id="dbStatusPill">DB 로딩 중…</span>
+        </div>
+        <p>대학별 모집요강 다중 필터링 · 학과 동의어 확장 검색 · 상담용 인쇄 / PDF 저장 지원</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="btnThemeToggle" onclick="toggleTheme()" title="다크/라이트 모드 전환">
+          ☀️ 라이트 모드
+        </button>
+        <select class="select-compact" id="selPrintOrient" onchange="updatePrintOrientation()" title="인쇄 용지 방향">
+          <option value="landscape" selected>인쇄: A4 가로 (권장)</option>
+          <option value="portrait">인쇄: A4 세로</option>
+        </select>
+        <button class="btn btn-primary" onclick="handlePrint(false)">
+          🖨️ 상담용 인쇄 / PDF 저장
+        </button>
+      </div>
+    </header>
+
+    <!-- 인쇄/PDF 전용 상담 헤더 -->
+    <section class="print-only-header" aria-hidden="true">
+      <div class="print-header-top">
+        <h2>2028학년도 대입전형 상담 요약표</h2>
+        <div class="print-header-meta" id="printMetaDate">출력일: -</div>
+      </div>
+      <div class="print-header-sub">
+        <div id="printFilterSummary">적용 필터: 전체</div>
+        <div id="printCountSummary">총 0건</div>
+      </div>
+      <div class="print-memo-line">
+        <span>학생명: _______________________</span>
+        <span>희망 계열/목표: _____________________________</span>
+        <span>상담 교사 메모: ________________________________________</span>
+      </div>
+    </section>
+
+    <!-- 다중 필터 컨트롤 패널 -->
+    <section class="filter-panel">
+      <div class="filter-grid-top">
+        <!-- 1. 대학명 다중 선택 -->
+        <div class="field-group" id="univPickerGroup">
+          <div class="field-label-row">
+            <label class="field-label">대학명 (다중 선택)</label>
+            <button type="button" class="btn btn-ghost btn-sm" style="height:22px; padding:0 7px; font-size:11px;" onclick="clearUnivSelection()">전체 대학</button>
+          </div>
+          <button type="button" class="univ-picker-btn" id="btnUnivPicker" onclick="toggleUnivDropdown()">
+            <span id="univPickerText">전체 대학 (모두 포함)</span>
+            <span class="caret">▼</span>
+          </button>
+          <div class="univ-dropdown" id="univDropdown">
+            <div class="univ-presets" id="univPresets"></div>
+            <input type="text" class="univ-search-box" id="txtUnivSearch" placeholder="대학명 빠른 찾기…" oninput="renderUnivChecklist()">
+            <div class="univ-checklist" id="univChecklist"></div>
+            <div class="univ-dropdown-foot">
+              <span id="univCheckedCount">전체 선택됨</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="clearUnivSelection()">전체 해제</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="closeUnivDropdown()">완료</button>
+              </div>
+            </div>
+          </div>
+          <div class="selected-tags" id="selectedUnivTags"></div>
+        </div>
+
+        <!-- 2. 모집단위(학과/계열) 키워드 및 동의어 검색 -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="txtDeptKeyword">모집단위 (학과 / 계열 키워드 · 동의어 검색)</label>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <label class="toggle-inline" title="예: '컴공' 검색 시 컴퓨터/소프트웨어/SW 등 관련 학과 함께 검색">
+                <input type="checkbox" id="chkSynonym" checked onchange="scheduleFilter()">
+                동의어 확장
+              </label>
+              <label class="toggle-inline" title="'(의예과/약학과 제외)' 같은 제외 조건 문구로 인한 오탐 방지">
+                <input type="checkbox" id="chkExcludeClause" checked onchange="scheduleFilter()">
+                제외문구 무시
+              </label>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <input type="text" class="text-input" id="txtDeptKeyword"
+                   placeholder="예: 컴공, AI, 반도체, 의대, 경영, 자유전공 (쉼표로 복수 검색)"
+                   oninput="onTextInput('txtDeptKeyword')">
+            <button type="button" class="input-clear" id="clear_txtDeptKeyword" onclick="clearInput('txtDeptKeyword')">✕</button>
+          </div>
+          <div class="synonym-bar" id="synonymPreview"></div>
+        </div>
+
+        <!-- 3. 전형명 / 요강 세부 키워드 -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="txtDetailKeyword">전형명 · 전형방법 · 수능최저 키워드</label>
+          </div>
+          <div class="input-wrap">
+            <input type="text" class="text-input" id="txtDetailKeyword"
+                   placeholder="예: 지역균형, 면접, 학생부100, 2합5, 농어촌"
+                   oninput="onTextInput('txtDetailKeyword')">
+            <button type="button" class="input-clear" id="clear_txtDetailKeyword" onclick="clearInput('txtDetailKeyword')">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 빠른 계열/학과 칩 -->
+      <div class="quick-majors" id="quickMajorsBar">
+        <span class="quick-majors-label">빠른 학과 검색:</span>
+      </div>
+
+      <!-- 다중 필터 필 바 (모집시기, 전형유형, 수능최저 여부) -->
+      <div class="filter-pills-row">
+        <div class="pill-group" id="periodPills">
+          <span class="pill-group-title">모집시기</span>
+          <button type="button" class="filter-pill active" data-period="" onclick="togglePeriodFilter('')">전체</button>
+          <button type="button" class="filter-pill" data-period="수시" onclick="togglePeriodFilter('수시')">수시</button>
+          <button type="button" class="filter-pill" data-period="정시" onclick="togglePeriodFilter('정시')">정시</button>
+          <button type="button" class="filter-pill" data-period="기타" onclick="togglePeriodFilter('기타')">기타·추가·자율</button>
+        </div>
+
+        <div class="pill-group" id="typePills">
+          <span class="pill-group-title">전형유형 (다중)</span>
+          <button type="button" class="filter-pill active" data-type="" onclick="toggleTypeFilter('')">전체</button>
+          <button type="button" class="filter-pill" data-type="학종" onclick="toggleTypeFilter('학종')">
+            <span class="dot dot-hakjong"></span>학생부종합
+          </button>
+          <button type="button" class="filter-pill" data-type="교과" onclick="toggleTypeFilter('교과')">
+            <span class="dot dot-gyogwa"></span>학생부교과
+          </button>
+          <button type="button" class="filter-pill" data-type="논술" onclick="toggleTypeFilter('논술')">
+            <span class="dot dot-nonsul"></span>논술
+          </button>
+          <button type="button" class="filter-pill" data-type="수능" onclick="toggleTypeFilter('수능')">
+            <span class="dot dot-suneung"></span>정시(수능)
+          </button>
+          <button type="button" class="filter-pill" data-type="실기" onclick="toggleTypeFilter('실기')">
+            <span class="dot dot-silgi"></span>실기
+          </button>
+          <button type="button" class="filter-pill" data-type="기타" onclick="toggleTypeFilter('기타')">
+            <span class="dot dot-etc"></span>기타
+          </button>
+        </div>
+
+        <div class="pill-group" id="csatPills">
+          <span class="pill-group-title">수능최저</span>
+          <button type="button" class="filter-pill active" data-csat="all" onclick="setCsatFilter('all')">전체</button>
+          <button type="button" class="filter-pill" data-csat="yes" onclick="setCsatFilter('yes')">수능최저 있음</button>
+          <button type="button" class="filter-pill" data-csat="no" onclick="setCsatFilter('no')">수능최저 없음</button>
+        </div>
+
+        <div class="filter-actions-right">
+          <button type="button" class="btn btn-sm" onclick="resetAllFilters()">↺ 필터 전체 초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 검색 결과 건수 및 전형유형 분포 바 -->
+    <section class="status-bar">
+      <div class="status-left">
+        <div class="count-summary">
+          검색 결과 <span class="count-num" id="lblResultCount">0</span>건
+          <span style="font-weight:500; color:var(--text-muted); font-size:12.5px;" id="lblTotalScope">(전체 0건)</span>
+          <span class="capa-sum" id="lblCapaSum">모집인원 합계: 0명</span>
+        </div>
+        <div class="breakdown-chips" id="typeBreakdown"></div>
+      </div>
+      <div class="status-right">
+        <div class="selection-bar" id="selectionBar">
+          <span>상담 선택 <strong id="lblSelectedCount" style="color:var(--accent);">0</strong>건</span>
+          <button type="button" class="btn btn-sm" id="btnToggleSelectedOnly" onclick="toggleSelectedOnly()" disabled>선택만 보기</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnPrintSelected" onclick="handlePrint(true)" disabled>선택 인쇄/PDF</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearSelected" onclick="clearSelectedRows()" disabled>해제</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 테이블 -->
+    <section class="table-card">
+      <div class="table-scroll" id="tableScroll">
+        <table id="resultTable">
+          <thead>
+            <tr>
+              <th class="col-check">
+                <input type="checkbox" id="chkSelectVisible" title="현재 화면 행 전체 선택/해제" onchange="toggleSelectVisible(this.checked)">
+              </th>
+              <th class="sortable" onclick="sortBy(0)">대학명 <span class="sort-ind" id="sort_0"></span></th>
+              <th class="sortable" onclick="sortBy(1)">시기 <span class="sort-ind" id="sort_1"></span></th>
+              <th class="sortable" onclick="sortBy(2)">세부전형명 <span class="sort-ind" id="sort_2"></span></th>
+              <th class="sortable" onclick="sortBy(3)">전형유형 <span class="sort-ind" id="sort_3"></span></th>
+              <th class="sortable" onclick="sortBy(4)">모집단위 <span class="sort-ind" id="sort_4"></span></th>
+              <th class="sortable" style="text-align:right;" onclick="sortBy(5)">인원 <span class="sort-ind" id="sort_5"></span></th>
+              <th>전형방법 / 반영비율</th>
+              <th>수능최저학력기준</th>
+              <th>서류·기타 평가</th>
+              <th>면접·실기 평가</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody">
+            <tr>
+              <td colspan="11" class="empty-state">데이터를 불러오는 중입니다…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <div id="lblPageInfo">0건 중 0–0 표시</div>
+        <div class="page-controls">
+          <label for="selPageSize" style="font-size:12px;">표시 개수:</label>
+          <select id="selPageSize" class="select-compact" style="height:28px; font-size:12px;" onchange="changePageSize()">
+            <option value="50">50건</option>
+            <option value="100" selected>100건</option>
+            <option value="200">200건</option>
+            <option value="500">500건</option>
+            <option value="99999">전체 표시</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="btnPrevPage" onclick="changePage(-1)">◀ 이전</button>
+          <span id="lblPageNum" style="min-width:64px; text-align:center;">1 / 1</span>
+          <button type="button" class="btn btn-sm" id="btnNextPage" onclick="changePage(1)">다음 ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer-screen" style="text-align:center; font-size:12px; color:var(--text-faint); padding-top:4px;">
+      행 클릭 시 전형요강 상세 모달 확인 · 체크박스로 관심 전형 선택 후 [선택 인쇄/PDF] 활용 가능
+    </footer>
+  </div>
+
+  <!-- 상세 요강 모달 -->
+  <div class="modal-overlay" id="detailModal" onclick="closeDetailModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-badges" id="modalBadges"></div>
+          <h2 id="modalTitle">전형 상세 정보</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeDetailModal()">✕ 닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-box">
+          <div class="detail-box-label">전형방법 및 단계별 반영비율</div>
+          <div class="detail-box-text" id="modalMethod"></div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">수능최저학력기준</div>
+          <div class="detail-box-text" id="modalCsat"></div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">서류평가 및 기타 기준</div>
+          <div class="detail-box-text" id="modalDoc"></div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-box-label">면접 및 실기 평가</div>
+          <div class="detail-box-text" id="modalIntv"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm" id="btnModalPrev" onclick="stepModal(-1)">◀ 이전 전형</button>
+          <button type="button" class="btn btn-sm" id="btnModalNext" onclick="stepModal(1)">다음 전형 ▶</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnModalSelect" onclick="toggleModalRowSelection()">상담 선택에 담기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. 동의어 그룹 사전 (양방향 확장: 그룹 내 어떤 단어로 검색해도 관련 학과 모두 검색)
+       ======================================================================== */
+    const SYNONYM_GROUPS = [
+      {
+        label: "의예·의학",
+        triggers: ["의예", "의대", "의학", "의학과", "의예과", "의과대학"],
+        terms: ["의예", "의학과", "의학부", "의과대학", "의예과"]
+      },
+      {
+        label: "치의학",
+        triggers: ["치의", "치대", "치의예", "치의학", "치과"],
+        terms: ["치의예", "치의학", "치의학과", "치의예과", "치과"]
+      },
+      {
+        label: "한의학",
+        triggers: ["한의", "한의대", "한의예", "한의학"],
+        terms: ["한의예", "한의학", "한의예과", "한의학전문대학원"]
+      },
+      {
+        label: "수의학",
+        triggers: ["수의", "수의대", "수의예", "수의학"],
+        terms: ["수의예", "수의학", "수의예과", "수의학과"]
+      },
+      {
+        label: "의치한수",
+        triggers: ["의치한", "의치한수", "메디컬"],
+        terms: ["의예", "의학과", "의학부", "치의예", "치의학", "한의예", "한의학", "수의예", "수의학", "약학", "약학과", "약학부"]
+      },
+      {
+        label: "약학·제약",
+        triggers: ["약학", "약대", "약학과", "약학부", "제약", "신약"],
+        terms: ["약학", "약학과", "약학부", "약학계열", "한약학", "제약", "혁신신약", "바이오의약"]
+      },
+      {
+        label: "간호",
+        triggers: ["간호", "간호대", "간호학", "간호학과", "간호학부"],
+        terms: ["간호", "간호학", "간호학과", "간호학부", "간호대학"]
+      },
+      {
+        label: "보건·의료기사",
+        triggers: ["보건", "의료기술", "물리치료", "임상병리", "방사선", "치위생", "작업치료", "응급구조", "안경광학", "언어치료"],
+        terms: ["보건", "방사선", "임상병리", "물리치료", "작업치료", "치위생", "언어치료", "안경광학", "응급구조", "재활"]
+      },
+      {
+        label: "컴퓨터·SW",
+        triggers: ["컴공", "컴퓨터", "컴퓨터공학", "컴퓨터과학", "소프트웨어", "SW", "전산", "정보통신", "정보컴퓨터"],
+        terms: ["컴퓨터", "소프트웨어", "SW", "전산", "컴퓨팅", "정보기술", "정보컴퓨터", "컴퓨터정보"]
+      },
+      {
+        label: "인공지능·AI",
+        triggers: ["인공지능", "AI", "지능정보", "딥러닝"],
+        terms: ["인공지능", "AI", "지능정보", "지능형", "지능기계", "지능로봇", "스마트ICT"]
+      },
+      {
+        label: "데이터·통계",
+        triggers: ["데이터", "빅데이터", "데이터사이언스", "통계", "통계학"],
+        terms: ["데이터", "빅데이터", "데이터사이언스", "통계", "응용통계", "정보통계"]
+      },
+      {
+        label: "보안·사이버",
+        triggers: ["보안", "정보보안", "정보보호", "사이버보안", "사이버국방", "해킹"],
+        terms: ["보안", "정보보호", "사이버보안", "사이버국방", "스마트보안"]
+      },
+      {
+        label: "반도체·나노",
+        triggers: ["반도체", "시스템반도체", "나노", "반도체공학"],
+        terms: ["반도체", "시스템반도체", "반도체시스템", "지능형반도체", "차세대반도체", "나노"]
+      },
+      {
+        label: "전기·전자",
+        triggers: ["전자", "전기", "전기전자", "전자공학", "전기공학", "전전", "제어"],
+        terms: ["전자", "전기", "전기전자", "전자전기", "정보통신", "전자정보", "융합전자", "제어로봇"]
+      },
+      {
+        label: "기계·로봇·메카",
+        triggers: ["기계", "기계공학", "로봇", "메카트로닉스"],
+        terms: ["기계", "기계공학", "기계설계", "기계시스템", "로봇", "메카트로닉스", "지능기계"]
+      },
+      {
+        label: "모빌리티·자동차·항공·조선",
+        triggers: ["모빌리티", "자동차", "미래차", "항공", "우주", "조선", "해양"],
+        terms: ["모빌리티", "자동차", "항공", "우주", "조선", "해양", "교통공학"]
+      },
+      {
+        label: "화공·화학·생명",
+        triggers: ["화공", "화학공학", "화공생명", "화학", "응용화학"],
+        terms: ["화공", "화학공학", "화공생명", "화학", "에너지화학", "정밀화학", "응용화학", "고분자"]
+      },
+      {
+        label: "신소재·재료",
+        triggers: ["신소재", "재료", "재료공학", "금속", "세라믹"],
+        terms: ["신소재", "재료", "재료공학", "금속", "세라믹", "고분자", "나노소재", "첨단소재"]
+      },
+      {
+        label: "생명·바이오",
+        triggers: ["생명", "생명과학", "생명공학", "바이오", "의생명", "생물"],
+        terms: ["생명", "생명과학", "생명공학", "바이오", "의생명", "생물", "생화학", "뇌인지", "뇌·인지"]
+      },
+      {
+        label: "건축·토목·도시",
+        triggers: ["건축", "건축학", "건축공학", "토목", "건설", "도시", "부동산"],
+        terms: ["건축", "토목", "건설", "사회인프라", "사회기반", "도시", "부동산", "공간정보"]
+      },
+      {
+        label: "에너지·환경·지구",
+        triggers: ["에너지", "원자력", "원자핵", "환경", "지구", "기후", "대기", "지질"],
+        terms: ["에너지", "원자력", "원자핵", "원자에너지", "환경", "지구", "대기", "지질", "기후"]
+      },
+      {
+        label: "산업공학·시스템",
+        triggers: ["산공", "산업공학", "산업경영", "시스템경영", "기술경영"],
+        terms: ["산업공학", "산업경영", "산업시스템", "시스템경영", "기술경영", "경영공학"]
+      },
+      {
+        label: "수학·물리",
+        triggers: ["수학", "수리", "물리", "천문", "양자"],
+        terms: ["수학", "수리", "물리", "천문", "양자", "우주과학"]
+      },
+      {
+        label: "농업·식품",
+        triggers: ["농업", "농생명", "스마트팜", "원예", "산림", "식품", "식품영양", "조리"],
+        terms: ["농업", "농생명", "농생물", "스마트팜", "원예", "산림", "식물자원", "식품", "외식", "조리"]
+      },
+      {
+        label: "경영·회계·금융",
+        triggers: ["경영", "경영학", "비즈니스", "회계", "세무", "금융", "재무", "무역", "통상"],
+        terms: ["경영", "비즈니스", "파이낸스", "금융", "세무", "회계", "무역", "통상", "재무"]
+      },
+      {
+        label: "경제",
+        triggers: ["경제", "경제학", "경제금융"],
+        terms: ["경제", "글로벌경제", "응용경제", "국제경제", "금융경제"]
+      },
+      {
+        label: "정치·외교·행정·법·경찰",
+        triggers: ["정치", "외교", "정외", "국제", "행정", "정책", "법학", "법대", "경찰", "소방"],
+        terms: ["정치", "외교", "국제학", "국제관계", "행정", "정책", "법학", "공공", "경찰", "소방"]
+      },
+      {
+        label: "언론·미디어·광고",
+        triggers: ["언론", "미디어", "신방", "미컴", "커뮤니케이션", "광고", "홍보", "영상"],
+        terms: ["언론", "미디어", "커뮤니케이션", "광고", "홍보", "방송", "영상", "저널리즘"]
+      },
+      {
+        label: "심리·사회·복지",
+        triggers: ["심리", "상담", "사회학", "사회복지", "사복", "아동", "청소년"],
+        terms: ["심리", "상담", "사회학", "사회복지", "아동", "청소년", "가족"]
+      },
+      {
+        label: "국어·영어·어문",
+        triggers: ["국어", "국문", "문예창작", "영어", "영문", "통번역", "중국어", "중문", "일본어", "일문", "불어", "독어", "스페인어", "러시아어"],
+        terms: ["국어", "국문", "한국어", "문예창작", "영어", "영문", "영미", "중어", "중국", "일어", "일본", "불어", "프랑스", "독어", "독일", "노어", "러시아", "서어", "스페인"]
+      },
+      {
+        label: "사학·철학·인문",
+        triggers: ["사학", "역사", "철학", "고고학", "문헌정보", "인문", "지리"],
+        terms: ["사학", "역사", "철학", "고고", "문헌정보", "언어학", "지리", "인문학"]
+      },
+      {
+        label: "초등교육·교대",
+        triggers: ["교대", "초등교육", "초등교육과"],
+        terms: ["초등교육", "초등교육과"]
+      },
+      {
+        label: "교육·사범",
+        triggers: ["사범", "교육", "유아교육", "특수교육", "수학교육", "국어교육", "영어교육"],
+        terms: ["교육", "유아교육", "특수교육", "사범"]
+      },
+      {
+        label: "예체능·디자인·체육",
+        triggers: ["디자인", "미술", "회화", "조소", "음악", "성악", "작곡", "피아노", "연극", "영화", "무용", "체육", "스포츠"],
+        terms: ["디자인", "미술", "회화", "조소", "공예", "음악", "성악", "작곡", "피아노", "연극", "영화", "연기", "무용", "체육", "스포츠"]
+      },
+      {
+        label: "자유전공·무전공·광역",
+        triggers: ["자유전공", "자율전공", "무전공", "광역", "통합선발", "자율학부", "열린전공"],
+        terms: ["자유전공", "자율전공", "자유학부", "자율학부", "무전공", "광역", "통합선발", "열린전공", "통합모집"]
+      }
+    ];
+
+    const QUICK_MAJORS = [
+      { label: "의대", query: "의예" },
+      { label: "치·한·수", query: "치의, 한의, 수의" },
+      { label: "약학", query: "약학" },
+      { label: "간호", query: "간호" },
+      { label: "컴퓨터·AI·SW", query: "컴공, 인공지능" },
+      { label: "반도체·전자", query: "반도체, 전자" },
+      { label: "기계·모빌리티", query: "기계, 모빌리티" },
+      { label: "화공·신소재", query: "화공, 신소재" },
+      { label: "경영·경제", query: "경영, 경제" },
+      { label: "자유전공", query: "자유전공" },
+      { label: "사범·교육", query: "교육" }
+    ];
+
+    const UNIV_PRESETS = [
+      { label: "SKY", univs: ["서울대", "연세대", "고려대"] },
+      { label: "서성한", univs: ["서강대", "성균관대", "한양대"] },
+      { label: "중경외시", univs: ["중앙대", "경희대", "한국외국어대", "서울시립대"] },
+      { label: "건동홍숙이", univs: ["이화여대", "건국대", "동국대", "홍익대(서울)", "숙명여대"] },
+      { label: "인하·아주·국숭단광", univs: ["인하대", "아주대", "국민대", "숭실대", "단국대(죽전)", "광운대"] },
+      { label: "거점국립대", univs: ["경북대", "부산대", "충남대", "경상국립대"] },
+      { label: "대구·경북권", univs: ["경북대", "영남대", "계명대", "대구대", "대구가톨릭대", "대구한의대", "대구교육대"] }
+    ];
+
+    /* ========================================================================
+       2. Application State
+       ======================================================================== */
+    let ALL_ROWS = [];
+    let ALL_UNIVS = [];
+    let filteredRows = [];
+    let selectedRowIds = new Set();
+
+    const state = {
+      selectedUnivs: new Set(),
+      periods: new Set(),       // empty = all
+      types: new Set(),         // empty = all
+      csat: "all",              // 'all' | 'yes' | 'no'
+      deptKeyword: "",
+      detailKeyword: "",
+      useSynonym: true,
+      ignoreExcludeClause: true,
+      selectedOnly: false,
+      sortCol: -1,
+      sortAsc: true,
+      page: 1,
+      pageSize: 100,
+      modalIndex: -1
+    };
+
+    let debounceTimer = null;
+
+    /* ========================================================================
+       3. Data Normalization & Classification Helpers
+       ======================================================================== */
+    function isCsatRequired(csatRaw) {
+      const s = String(csatRaw || "").trim();
+      if (!s || s === "-" || s === "해당없음" || s.startsWith("없음")) return false;
+      // 수능 반영비율만 적혀있는 예외(예: 대구교육대) 제외
+      if (s.includes("%") && !s.includes("이내") && !s.includes("합") && !s.includes("최저")) {
+        return false;
+      }
+      return true;
+    }
+
+    function stripExcludeClauses(text) {
+      return text.replace(/\([^)]*제외[^)]*\)/g, " ");
+    }
+
+    function getTypeBadgeClass(typeStr) {
+      const s = String(typeStr || "").trim();
+      if (s.includes("학종") || s.includes("종합")) return "badge-hakjong";
+      if (s.includes("교과")) return "badge-gyogwa";
+      if (s.includes("논술")) return "badge-nonsul";
+      if (s.includes("수능") || s.includes("정시")) return "badge-suneung";
+      if (s.includes("실기")) return "badge-silgi";
+      return "badge-etc";
+    }
+
+    function getTypeLabel(typeStr) {
+      const s = String(typeStr || "").trim();
+      if (s === "학종") return "학생부종합";
+      if (s === "교과") return "학생부교과";
+      if (s === "수능") return "정시(수능)";
+      return s || "기타";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeInput(str) {
+      return String(str || "")
+        .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+        .trim();
+    }
+
+    /* ========================================================================
+       4. Synonym Expansion Engine
+       ======================================================================== */
+    function buildDeptSearchSpec(rawInput, useSynonym) {
+      const cleaned = normalizeInput(rawInput);
+      if (!cleaned) return { groups: [], expandedList: [], highlightTerms: [] };
+
+      // 쉼표(,) 구분은 OR 그룹, 공백은 AND가 아니라 일반 학과 키워드 검색 편의상 각각 토큰 확장
+      const rawSegments = cleaned.split(",").map(s => s.trim()).filter(Boolean);
+      const allTerms = new Set();
+      const matchedLabels = [];
+
+      rawSegments.forEach(seg => {
+        const lowerSeg = seg.toLowerCase();
+        let expandedForSeg = [seg];
+
+        if (useSynonym) {
+          const matchingGroups = SYNONYM_GROUPS.filter(grp =>
+            grp.triggers.some(tr => tr.toLowerCase() === lowerSeg || (lowerSeg.length >= 3 && tr.toLowerCase().includes(lowerSeg)))
+          );
+
+          if (matchingGroups.length > 0) {
+            const groupSet = new Set([seg]);
+            matchingGroups.forEach(g => {
+              matchedLabels.push(g.label);
+              g.terms.forEach(t => groupSet.add(t));
+            });
+            expandedForSeg = Array.from(groupSet);
+          }
+        }
+
+        expandedForSeg.forEach(t => allTerms.add(t));
+      });
+
+      const expandedList = Array.from(allTerms);
+      // 하이라이트용은 길이가 긴 것부터 정렬해 중첩 마크 최소화
+      const highlightTerms = [...expandedList].sort((a, b) => b.length - a.length);
+
+      return {
+        rawSegments,
+        expandedList,
+        highlightTerms,
+        matchedLabels: [...new Set(matchedLabels)]
+      };
+    }
+
+    function matchDeptTerm(deptTarget, term) {
+      const lowerTarget = deptTarget.toLowerCase();
+      const lowerTerm = term.toLowerCase();
+
+      // '의예'/'의학' 검색 시 치의예/한의예/수의예/창의학과/스포츠의학과 오탐 방지
+      if (lowerTerm.startsWith("의예")) {
+        const escaped = lowerTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp("(^|[^가-힣])" + escaped).test(lowerTarget);
+      }
+      if (lowerTerm.startsWith("의학") || lowerTerm === "의과대학") {
+        const escaped = lowerTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return new RegExp("(^|[^가-힣])" + escaped).test(lowerTarget);
+      }
+      return lowerTarget.includes(lowerTerm);
+    }
+
+    function highlightMatches(text, terms) {
+      const safe = escapeHtml(text);
+      if (!terms || terms.length === 0) return safe;
+
+      const escapedTerms = terms
+        .filter(t => t.length >= 1)
+        .slice(0, 20)
+        .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      if (escapedTerms.length === 0) return safe;
+
+      const regex = new RegExp(`(${escapedTerms.join("|")})`, "gi");
+      return safe.replace(regex, '<mark class="hl">$1</mark>');
+    }
+
+    /* ========================================================================
+       5. Initialization
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      initTheme();
+
+      if (typeof RAW_DB === "undefined" || !Array.isArray(RAW_DB)) {
+        document.getElementById("dbStatusPill").textContent = "raw_db.js 로드 실패";
+        document.getElementById("resultBody").innerHTML = `
+          <tr>
+            <td colspan="11" class="empty-state">
+              <strong>raw_db.js</strong> 파일을 불러올 수 없습니다.<br>
+              <code>index.html</code>과 같은 폴더에 <code>raw_db.js</code>가 있는지 확인해 주세요.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      // sparse element / 빈 행 안전 정제
+      ALL_ROWS = RAW_DB
+        .filter(row => Array.isArray(row) && row.length >= 10)
+        .map((row, idx) => {
+          const univ = String(row[0] ?? "").trim();
+          const period = String(row[1] ?? "").trim();
+          const track = String(row[2] ?? "").trim();
+          const type = String(row[3] ?? "").trim();
+          const dept = String(row[4] ?? "").trim();
+          const rawCapa = row[5];
+          const capaNum = typeof rawCapa === "number" && !Number.isNaN(rawCapa)
+            ? rawCapa
+            : (Number.isFinite(Number(rawCapa)) && String(rawCapa).trim() !== "" ? Number(rawCapa) : null);
+          const capaText = capaNum !== null ? `${capaNum}명` : String(rawCapa || "미정");
+          const method = String(row[6] ?? "").trim();
+          const csat = String(row[7] ?? "").trim();
+          const doc = String(row[8] ?? "").trim();
+          const intv = String(row[9] ?? "").trim();
+
+          return {
+            id: idx,
+            univ,
+            period,
+            track,
+            type,
+            dept,
+            deptClean: stripExcludeClauses(dept),
+            capaNum,
+            capaText,
+            method,
+            csat,
+            hasCsat: isCsatRequired(csat),
+            doc,
+            intv,
+            searchBlob: `${univ} ${period} ${track} ${type} ${dept} ${method} ${csat} ${doc} ${intv}`.toLowerCase()
+          };
+        });
+
+      const univSet = new Set(ALL_ROWS.map(r => r.univ).filter(Boolean));
+      ALL_UNIVS = Array.from(univSet).sort((a, b) => a.localeCompare(b, "ko-KR"));
+
+      document.getElementById("dbStatusPill").textContent =
+        `DB ${ALL_ROWS.length.toLocaleString()}건 · ${ALL_UNIVS.length}개 대학`;
+      document.getElementById("lblTotalScope").textContent =
+        `(전체 ${ALL_ROWS.length.toLocaleString()}건)`;
+
+      renderUnivPresets();
+      renderUnivChecklist();
+      renderQuickMajors();
+      applyFilters();
+
+      // 외부 클릭 시 대학 드롭다운 닫기
+      document.addEventListener("click", e => {
+        const picker = document.getElementById("univPickerGroup");
+        if (picker && !picker.contains(e.target)) {
+          closeUnivDropdown();
+        }
+      });
+
+      // 키보드 단축키 (ESC 모달/드롭다운 닫기, 좌우 화살표 모달 이동)
+      document.addEventListener("keydown", e => {
+        const modal = document.getElementById("detailModal");
+        if (modal.classList.contains("open")) {
+          if (e.key === "Escape") closeDetailModal();
+          else if (e.key === "ArrowLeft") stepModal(-1);
+          else if (e.key === "ArrowRight") stepModal(1);
+        } else if (e.key === "Escape") {
+          closeUnivDropdown();
+        }
+      });
+    });
+
+    /* ========================================================================
+       6. Theme & Print Orientation
+       ======================================================================== */
+    function initTheme() {
+      const saved = localStorage.getItem("ipsi_theme") || "dark";
+      applyTheme(saved);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("btnThemeToggle");
+      if (btn) {
+        btn.innerHTML = theme === "dark" ? "☀️ 라이트 모드" : "🌙 다크 모드";
+      }
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = cur === "dark" ? "light" : "dark";
+      localStorage.setItem("ipsi_theme", next);
+      applyTheme(next);
+    }
+
+    function updatePrintOrientation() {
+      const orient = document.getElementById("selPrintOrient").value;
+      const styleEl = document.getElementById("printOrientationStyle");
+      styleEl.textContent = `@page { size: A4 ${orient}; margin: ${orient === "landscape" ? "9mm 9mm" : "10mm 8mm"}; }`;
+    }
+
+    /* ========================================================================
+       7. University Multi-Picker UI
+       ======================================================================== */
+    function toggleUnivDropdown() {
+      const dd = document.getElementById("univDropdown");
+      const btn = document.getElementById("btnUnivPicker");
+      const isOpen = dd.classList.toggle("open");
+      btn.classList.toggle("open", isOpen);
+      if (isOpen) {
+        document.getElementById("txtUnivSearch").focus();
+      }
+    }
+
+    function closeUnivDropdown() {
+      document.getElementById("univDropdown").classList.remove("open");
+      document.getElementById("btnUnivPicker").classList.remove("open");
+    }
+
+    function renderUnivPresets() {
+      const box = document.getElementById("univPresets");
+      box.innerHTML = UNIV_PRESETS.map((p, idx) =>
+        `<button type="button" class="preset-chip" onclick="selectUnivPreset(${idx})">${p.label}</button>`
+      ).join("");
+    }
+
+    function selectUnivPreset(idx) {
+      const preset = UNIV_PRESETS[idx];
+      if (!preset) return;
+      const validSet = new Set(ALL_UNIVS);
+      preset.univs.forEach(u => {
+        if (validSet.has(u)) state.selectedUnivs.add(u);
+      });
+      syncUnivUI();
+      applyFilters();
+    }
+
+    function renderUnivChecklist() {
+      const q = normalizeInput(document.getElementById("txtUnivSearch").value).toLowerCase();
+      const box = document.getElementById("univChecklist");
+      const list = ALL_UNIVS.filter(u => !q || u.toLowerCase().includes(q));
+
+      if (list.length === 0) {
+        box.innerHTML = `<div style="grid-column:1/-1; color:var(--text-faint); font-size:12px; padding:8px;">검색된 대학이 없습니다.</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map(u => {
+        const checked = state.selectedUnivs.has(u) ? "checked" : "";
+        return `
+          <label class="univ-check-item">
+            <input type="checkbox" ${checked} onchange="toggleUniv('${escapeHtml(u)}')">
+            <span>${escapeHtml(u)}</span>
+          </label>`;
+      }).join("");
+    }
+
+    function toggleUniv(univ) {
+      if (state.selectedUnivs.has(univ)) state.selectedUnivs.delete(univ);
+      else state.selectedUnivs.add(univ);
+      syncUnivUI();
+      applyFilters();
+    }
+
+    function clearUnivSelection() {
+      state.selectedUnivs.clear();
+      syncUnivUI();
+      applyFilters();
+    }
+
+    function syncUnivUI() {
+      const count = state.selectedUnivs.size;
+      const btnText = document.getElementById("univPickerText");
+      const countLbl = document.getElementById("univCheckedCount");
+
+      if (count === 0) {
+        btnText.textContent = `전체 대학 (${ALL_UNIVS.length}개교 모두 포함)`;
+        countLbl.textContent = "전체 선택됨";
+      } else {
+        const arr = Array.from(state.selectedUnivs);
+        btnText.textContent = count === 1 ? arr[0] : `${arr[0]} 외 ${count - 1}개교 선택됨`;
+        countLbl.textContent = `${count}개교 선택됨`;
+      }
+
+      const tagsBox = document.getElementById("selectedUnivTags");
+      tagsBox.innerHTML = Array.from(state.selectedUnivs).map(u => `
+        <span class="tag-chip">
+          ${escapeHtml(u)}
+          <button type="button" onclick="toggleUniv('${escapeHtml(u)}')" aria-label="${escapeHtml(u)} 제거">✕</button>
+        </span>
+      `).join("");
+
+      renderUnivChecklist();
+    }
+
+    /* ========================================================================
+       8. Quick Majors & Filter Controls
+       ======================================================================== */
+    function renderQuickMajors() {
+      const bar = document.getElementById("quickMajorsBar");
+      const chips = QUICK_MAJORS.map(m =>
+        `<button type="button" class="major-chip" onclick="applyQuickMajor('${escapeHtml(m.query)}')">${escapeHtml(m.label)}</button>`
+      ).join("");
+      bar.innerHTML = `<span class="quick-majors-label">빠른 학과 검색:</span>` + chips;
+    }
+
+    function applyQuickMajor(query) {
+      const input = document.getElementById("txtDeptKeyword");
+      input.value = query;
+      document.getElementById("clear_txtDeptKeyword").classList.add("visible");
+      state.deptKeyword = query;
+      state.page = 1;
+      applyFilters();
+    }
+
+    function onTextInput(inputId) {
+      const el = document.getElementById(inputId);
+      const clearBtn = document.getElementById("clear_" + inputId);
+      if (clearBtn) clearBtn.classList.toggle("visible", el.value.length > 0);
+      scheduleFilter();
+    }
+
+    function clearInput(inputId) {
+      const el = document.getElementById(inputId);
+      el.value = "";
+      const clearBtn = document.getElementById("clear_" + inputId);
+      if (clearBtn) clearBtn.classList.remove("visible");
+      applyFilters();
+    }
+
+    function scheduleFilter() {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        state.page = 1;
+        applyFilters();
+      }, 90);
+    }
+
+    function togglePeriodFilter(val) {
+      if (val === "") {
+        state.periods.clear();
+      } else {
+        if (state.periods.has(val)) state.periods.delete(val);
+        else state.periods.add(val);
+      }
+      syncPillGroup("#periodPills", "period", state.periods);
+      state.page = 1;
+      applyFilters();
+    }
+
+    function toggleTypeFilter(val) {
+      if (val === "") {
+        state.types.clear();
+      } else {
+        if (state.types.has(val)) state.types.delete(val);
+        else state.types.add(val);
+      }
+      syncPillGroup("#typePills", "type", state.types);
+      state.page = 1;
+      applyFilters();
+    }
+
+    function syncPillGroup(selector, attr, activeSet) {
+      const pills = document.querySelectorAll(`${selector} .filter-pill`);
+      pills.forEach(btn => {
+        const v = btn.dataset[attr];
+        if (v === "") btn.classList.toggle("active", activeSet.size === 0);
+        else btn.classList.toggle("active", activeSet.has(v));
+      });
+    }
+
+    function setCsatFilter(val) {
+      state.csat = val;
+      document.querySelectorAll("#csatPills .filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.csat === val);
+      });
+      state.page = 1;
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      state.selectedUnivs.clear();
+      state.periods.clear();
+      state.types.clear();
+      state.csat = "all";
+      state.selectedOnly = false;
+      state.sortCol = -1;
+      state.page = 1;
+
+      document.getElementById("txtDeptKeyword").value = "";
+      document.getElementById("txtDetailKeyword").value = "";
+      document.getElementById("clear_txtDeptKeyword").classList.remove("visible");
+      document.getElementById("clear_txtDetailKeyword").classList.remove("visible");
+      document.getElementById("chkSynonym").checked = true;
+      document.getElementById("chkExcludeClause").checked = true;
+      document.getElementById("btnToggleSelectedOnly").classList.remove("btn-primary");
+
+      syncUnivUI();
+      syncPillGroup("#periodPills", "period", state.periods);
+      syncPillGroup("#typePills", "type", state.types);
+      setCsatFilter("all");
+      updateSortIndicators();
+      applyFilters();
+    }
+
+    /* ========================================================================
+       9. Filtering & Sorting Core
+       ======================================================================== */
+    function applyFilters() {
+      state.deptKeyword = document.getElementById("txtDeptKeyword").value;
+      state.detailKeyword = document.getElementById("txtDetailKeyword").value;
+      state.useSynonym = document.getElementById("chkSynonym").checked;
+      state.ignoreExcludeClause = document.getElementById("chkExcludeClause").checked;
+
+      const deptSpec = buildDeptSearchSpec(state.deptKeyword, state.useSynonym);
+      renderSynonymPreview(deptSpec);
+
+      const detailTokens = normalizeInput(state.detailKeyword)
+        .toLowerCase()
+        .split(/[\s,]+/)
+        .filter(Boolean);
+
+      filteredRows = ALL_ROWS.filter(row => {
+        if (state.selectedOnly && !selectedRowIds.has(row.id)) return false;
+
+        // 1) 대학명 다중 필터
+        if (state.selectedUnivs.size > 0 && !state.selectedUnivs.has(row.univ)) {
+          return false;
+        }
+
+        // 2) 모집시기 다중 필터
+        if (state.periods.size > 0) {
+          const isOtherPeriod = row.period !== "수시" && row.period !== "정시";
+          const matchedPeriod = state.periods.has(row.period) || (state.periods.has("기타") && isOtherPeriod);
+          if (!matchedPeriod) return false;
+        }
+
+        // 3) 전형유형 다중 필터
+        if (state.types.size > 0 && !state.types.has(row.type)) {
+          return false;
+        }
+
+        // 4) 수능최저학력기준 여부 필터
+        if (state.csat === "yes" && !row.hasCsat) return false;
+        if (state.csat === "no" && row.hasCsat) return false;
+
+        // 5) 모집단위 키워드 및 동의어 검색
+        if (deptSpec.expandedList.length > 0) {
+          const targetDept = state.ignoreExcludeClause ? row.deptClean : row.dept;
+          const ok = deptSpec.expandedList.some(term => matchDeptTerm(targetDept, term));
+          if (!ok) return false;
+        }
+
+        // 6) 전형명/요강 세부 키워드 (AND 매칭)
+        if (detailTokens.length > 0) {
+          const ok = detailTokens.every(tok => row.searchBlob.includes(tok));
+          if (!ok) return false;
+        }
+
+        return true;
+      });
+
+      if (state.sortCol >= 0) {
+        sortFilteredRows();
+      }
+
+      renderStatusBar();
+      renderTablePage(deptSpec.highlightTerms);
+    }
+
+    function renderSynonymPreview(spec) {
+      const box = document.getElementById("synonymPreview");
+      if (!spec.expandedList || spec.expandedList.length === 0) {
+        box.innerHTML = `<span style="color:var(--text-faint);">팁: '컴공', 'AI', '의대', '반도체', '자유전공' 등 약칭/동의어 검색을 지원합니다.</span>`;
+        return;
+      }
+
+      const maxShow = 10;
+      const shown = spec.expandedList.slice(0, maxShow);
+      const rest = spec.expandedList.length - shown.length;
+      const pills = shown.map(t => `<span class="syn-pill">${escapeHtml(t)}</span>`).join("");
+      const extra = rest > 0 ? `<span class="syn-pill">+${rest}개</span>` : "";
+      const prefix = state.useSynonym && spec.matchedLabels.length > 0
+        ? `<span>동의어 확장 (${escapeHtml(spec.matchedLabels.join("·"))}):</span>`
+        : `<span>검색어:</span>`;
+
+      box.innerHTML = prefix + pills + extra;
+    }
+
+    function sortBy(colIdx) {
+      if (state.sortCol === colIdx) {
+        if (state.sortAsc) state.sortAsc = false;
+        else {
+          state.sortCol = -1; // 세 번째 클릭 시 정렬 해제
+          state.sortAsc = true;
+        }
+      } else {
+        state.sortCol = colIdx;
+        state.sortAsc = true;
+      }
+      updateSortIndicators();
+      state.page = 1;
+      applyFilters();
+    }
+
+    function updateSortIndicators() {
+      [0, 1, 2, 3, 4, 5].forEach(c => {
+        const el = document.getElementById("sort_" + c);
+        if (!el) return;
+        if (state.sortCol === c) el.textContent = state.sortAsc ? "▲" : "▼";
+        else el.textContent = "";
+      });
+    }
+
+    function sortFilteredRows() {
+      const col = state.sortCol;
+      const dir = state.sortAsc ? 1 : -1;
+      const keyMap = ["univ", "period", "track", "type", "dept", "capaNum"];
+      const key = keyMap[col];
+
+      filteredRows.sort((a, b) => {
+        if (col === 5) {
+          const va = a.capaNum ?? -1;
+          const vb = b.capaNum ?? -1;
+          return (va - vb) * dir;
+        }
+        return String(a[key]).localeCompare(String(b[key]), "ko-KR") * dir;
+      });
+    }
+
+    /* ========================================================================
+       10. Status Bar, Table Rendering & Pagination
+       ======================================================================== */
+    function renderStatusBar() {
+      document.getElementById("lblResultCount").textContent = filteredRows.length.toLocaleString();
+
+      let capaTotal = 0;
+      let undecidedCount = 0;
+      const typeCounts = { "학종": 0, "교과": 0, "논술": 0, "수능": 0, "실기": 0, "기타": 0 };
+
+      filteredRows.forEach(r => {
+        if (r.capaNum !== null) capaTotal += r.capaNum;
+        else undecidedCount++;
+
+        if (Object.prototype.hasOwnProperty.call(typeCounts, r.type)) typeCounts[r.type]++;
+        else typeCounts["기타"]++;
+      });
+
+      const undecidedText = undecidedCount > 0 ? ` (+미정 ${undecidedCount}건)` : "";
+      document.getElementById("lblCapaSum").textContent = `모집인원 합계: ${capaTotal.toLocaleString()}명${undecidedText}`;
+
+      const badgeStyles = [
+        ["학종", "학생부종합", "badge-hakjong"],
+        ["교과", "학생부교과", "badge-gyogwa"],
+        ["논술", "논술", "badge-nonsul"],
+        ["수능", "정시(수능)", "badge-suneung"],
+        ["실기", "실기", "badge-silgi"],
+        ["기타", "기타", "badge-etc"]
+      ];
+
+      document.getElementById("typeBreakdown").innerHTML = badgeStyles
+        .filter(([key]) => typeCounts[key] > 0)
+        .map(([key, label, cls]) => `<span class="mini-stat ${cls}">${label} ${typeCounts[key].toLocaleString()}</span>`)
+        .join("");
+
+      updateSelectionBar();
+    }
+
+    function updateSelectionBar() {
+      const cnt = selectedRowIds.size;
+      document.getElementById("lblSelectedCount").textContent = cnt.toLocaleString();
+      document.getElementById("btnToggleSelectedOnly").disabled = cnt === 0 && !state.selectedOnly;
+      document.getElementById("btnPrintSelected").disabled = cnt === 0;
+      document.getElementById("btnClearSelected").disabled = cnt === 0;
+    }
+
+    function renderTablePage(highlightTerms = null) {
+      if (!highlightTerms) {
+        highlightTerms = buildDeptSearchSpec(state.deptKeyword, state.useSynonym).highlightTerms;
+      }
+
+      const tbody = document.getElementById("resultBody");
+      const total = filteredRows.length;
+      const pageSize = state.pageSize;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const startIdx = (state.page - 1) * pageSize;
+      const endIdx = Math.min(total, startIdx + pageSize);
+      const slice = filteredRows.slice(startIdx, endIdx);
+
+      document.getElementById("lblPageInfo").textContent =
+        total === 0 ? "0건" : `${total.toLocaleString()}건 중 ${(startIdx + 1).toLocaleString()}–${endIdx.toLocaleString()} 표시`;
+      document.getElementById("lblPageNum").textContent = `${state.page} / ${totalPages}`;
+      document.getElementById("btnPrevPage").disabled = state.page <= 1;
+      document.getElementById("btnNextPage").disabled = state.page >= totalPages;
+
+      if (slice.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="empty-state">
+              조건에 일치하는 대입전형 데이터가 없습니다. 필터를 조정해 보세요.
+            </td>
+          </tr>`;
+        document.getElementById("chkSelectVisible").checked = false;
+        return;
+      }
+
+      renderRowsIntoTbody(tbody, slice, highlightTerms, startIdx);
+
+      const allVisibleChecked = slice.every(r => selectedRowIds.has(r.id));
+      document.getElementById("chkSelectVisible").checked = allVisibleChecked;
+    }
+
+    function renderRowsIntoTbody(tbody, rows, highlightTerms, baseIndex) {
+      const frag = document.createDocumentFragment();
+
+      rows.forEach((row, i) => {
+        const tr = document.createElement("tr");
+        const isChecked = selectedRowIds.has(row.id);
+        if (isChecked) tr.classList.add("row-selected");
+
+        const filteredIdx = baseIndex + i;
+        tr.onclick = e => {
+          if (e.target && e.target.type === "checkbox") return;
+          openDetailModal(filteredIdx);
+        };
+
+        const periodCls = row.period === "수시" ? "susi" : (row.period === "정시" ? "jeongsi" : "");
+        const typeCls = getTypeBadgeClass(row.type);
+        const typeText = getTypeLabel(row.type);
+        const csatBadge = row.hasCsat
+          ? `<span class="csat-tag yes">최저있음</span>`
+          : `<span class="csat-tag no">최저없음</span>`;
+
+        tr.innerHTML = `
+          <td class="col-check">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onclick="toggleRowSelection(${row.id}, event)">
+          </td>
+          <td class="col-univ">${escapeHtml(row.univ)}</td>
+          <td class="col-period"><span class="period-badge ${periodCls}">${escapeHtml(row.period)}</span></td>
+          <td class="col-track">${escapeHtml(row.track)}</td>
+          <td class="col-type"><span class="type-badge ${typeCls}">${escapeHtml(typeText)}</span></td>
+          <td class="col-dept">${highlightMatches(row.dept, highlightTerms)}</td>
+          <td class="col-capa">${escapeHtml(row.capaText)}</td>
+          <td class="col-method" title="${escapeHtml(row.method)}">
+            <span class="cell-clamp">${escapeHtml(row.method || "-")}</span>
+            <span class="print-full-text">${escapeHtml(row.method || "-")}</span>
+          </td>
+          <td class="col-csat" title="${escapeHtml(row.csat)}">
+            <span class="cell-clamp">${csatBadge}${escapeHtml(row.csat || "없음")}</span>
+            <span class="print-full-text">${csatBadge}${escapeHtml(row.csat || "없음")}</span>
+          </td>
+          <td class="col-doc" title="${escapeHtml(row.doc)}">
+            <span class="cell-clamp">${escapeHtml(row.doc || "-")}</span>
+            <span class="print-full-text">${escapeHtml(row.doc || "-")}</span>
+          </td>
+          <td class="col-intv" title="${escapeHtml(row.intv)}">
+            <span class="cell-clamp">${escapeHtml(row.intv || "-")}</span>
+            <span class="print-full-text">${escapeHtml(row.intv || "-")}</span>
+          </td>
+        `;
+        frag.appendChild(tr);
+      });
+
+      tbody.innerHTML = "";
+      tbody.appendChild(frag);
+    }
+
+    function changePageSize() {
+      state.pageSize = Number(document.getElementById("selPageSize").value) || 100;
+      state.page = 1;
+      renderTablePage();
+      document.getElementById("tableScroll").scrollTop = 0;
+    }
+
+    function changePage(delta) {
+      state.page += delta;
+      renderTablePage();
+      document.getElementById("tableScroll").scrollTop = 0;
+    }
+
+    /* ========================================================================
+       11. Row Selection (상담 목록)
+       ======================================================================== */
+    function toggleRowSelection(rowId, evt) {
+      if (evt) evt.stopPropagation();
+      if (selectedRowIds.has(rowId)) selectedRowIds.delete(rowId);
+      else selectedRowIds.add(rowId);
+      renderTablePage();
+      updateSelectionBar();
+    }
+
+    function toggleSelectVisible(checked) {
+      const start = (state.page - 1) * state.pageSize;
+      const slice = filteredRows.slice(start, start + state.pageSize);
+      slice.forEach(r => {
+        if (checked) selectedRowIds.add(r.id);
+        else selectedRowIds.delete(r.id);
+      });
+      renderTablePage();
+      updateSelectionBar();
+    }
+
+    function toggleSelectedOnly() {
+      state.selectedOnly = !state.selectedOnly;
+      const btn = document.getElementById("btnToggleSelectedOnly");
+      btn.classList.toggle("btn-primary", state.selectedOnly);
+      state.page = 1;
+      applyFilters();
+    }
+
+    function clearSelectedRows() {
+      selectedRowIds.clear();
+      if (state.selectedOnly) {
+        state.selectedOnly = false;
+        document.getElementById("btnToggleSelectedOnly").classList.remove("btn-primary");
+        applyFilters();
+      } else {
+        renderTablePage();
+        updateSelectionBar();
+      }
+    }
+
+    /* ========================================================================
+       12. Detail Modal
+       ======================================================================== */
+    function openDetailModal(filteredIdx) {
+      if (filteredIdx < 0 || filteredIdx >= filteredRows.length) return;
+      state.modalIndex = filteredIdx;
+      const row = filteredRows[filteredIdx];
+
+      const typeCls = getTypeBadgeClass(row.type);
+      const typeLabel = getTypeLabel(row.type);
+      const csatBadge = row.hasCsat
+        ? `<span class="csat-tag yes">수능최저 있음</span>`
+        : `<span class="csat-tag no">수능최저 없음</span>`;
+
+      document.getElementById("modalBadges").innerHTML = `
+        <span class="period-badge">${escapeHtml(row.period)}</span>
+        <span class="type-badge ${typeCls}">${escapeHtml(typeLabel)}</span>
+        ${csatBadge}
+        <span class="db-pill">모집인원: ${escapeHtml(row.capaText)}</span>
+      `;
+      document.getElementById("modalTitle").textContent = `[${row.univ}] ${row.track} · ${row.dept}`;
+      document.getElementById("modalMethod").textContent = row.method || "전형방법 정보가 없습니다.";
+      document.getElementById("modalCsat").textContent = row.csat || "수능최저학력기준 없음";
+      document.getElementById("modalDoc").textContent = row.doc || "해당없음";
+      document.getElementById("modalIntv").textContent = row.intv || "해당없음";
+
+      document.getElementById("btnModalPrev").disabled = filteredIdx <= 0;
+      document.getElementById("btnModalNext").disabled = filteredIdx >= filteredRows.length - 1;
+      syncModalSelectBtn(row.id);
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function syncModalSelectBtn(rowId) {
+      const btn = document.getElementById("btnModalSelect");
+      const isSel = selectedRowIds.has(rowId);
+      btn.textContent = isSel ? "✓ 상담 선택 해제" : "+ 상담 선택에 담기";
+    }
+
+    function toggleModalRowSelection() {
+      const row = filteredRows[state.modalIndex];
+      if (!row) return;
+      toggleRowSelection(row.id);
+      syncModalSelectBtn(row.id);
+    }
+
+    function stepModal(delta) {
+      const next = state.modalIndex + delta;
+      if (next >= 0 && next < filteredRows.length) {
+        openDetailModal(next);
+      }
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    /* ========================================================================
+       13. Print / PDF Preparation
+       ======================================================================== */
+    function buildFilterSummaryText(onlySelected) {
+      const parts = [];
+      if (onlySelected) parts.push("[선택 항목만 출력]");
+      if (state.selectedUnivs.size > 0) {
+        const list = Array.from(state.selectedUnivs);
+        parts.push("대학: " + (list.length <= 4 ? list.join(", ") : `${list.slice(0, 3).join(", ")} 외 ${list.length - 3}교`));
+      } else {
+        parts.push("대학: 전체");
+      }
+      if (state.periods.size > 0) parts.push("시기: " + Array.from(state.periods).join("·"));
+      if (state.types.size > 0) parts.push("유형: " + Array.from(state.types).map(getTypeLabel).join("·"));
+      if (state.csat === "yes") parts.push("수능최저: 있음");
+      else if (state.csat === "no") parts.push("수능최저: 없음");
+      if (state.deptKeyword.trim()) parts.push("학과키워드: " + state.deptKeyword.trim());
+      if (state.detailKeyword.trim()) parts.push("상세키워드: " + state.detailKeyword.trim());
+      return "적용 필터: " + parts.join(" | ");
+    }
+
+    function handlePrint(onlySelected) {
+      let targetRows = onlySelected
+        ? ALL_ROWS.filter(r => selectedRowIds.has(r.id))
+        : filteredRows;
+
+      if (targetRows.length === 0) {
+        alert("인쇄할 전형 데이터가 없습니다.");
+        return;
+      }
+
+      if (targetRows.length > 500) {
+        const ok = confirm(
+          `현재 인쇄 대상이 ${targetRows.length.toLocaleString()}건입니다. ` +
+          `전체 인쇄 시 수십 페이지 이상 출력될 수 있습니다.\n` +
+          `[확인]을 누르면 상위 500건만 출력하고, [취소]를 누르면 필터를 좁힐 수 있습니다.`
+        );
+        if (!ok) return;
+        targetRows = targetRows.slice(0, 500);
+      }
+
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      document.getElementById("printMetaDate").textContent = `출력일시: ${dateStr}`;
+      document.getElementById("printFilterSummary").textContent = buildFilterSummaryText(onlySelected);
+
+      const capaSum = targetRows.reduce((acc, r) => acc + (r.capaNum || 0), 0);
+      document.getElementById("printCountSummary").textContent =
+        `총 ${targetRows.length.toLocaleString()}건 (모집인원 ${capaSum.toLocaleString()}명)`;
+
+      // 인쇄 직전에는 페이지네이션 없이 대상 행 전체를 테이블에 렌더링 후 복원
+      const tbody = document.getElementById("resultBody");
+      const hlTerms = buildDeptSearchSpec(state.deptKeyword, state.useSynonym).highlightTerms;
+      renderRowsIntoTbody(tbody, targetRows, hlTerms, 0);
+
+      let restored = false;
+      const restoreAfterPrint = () => {
+        if (restored) return;
+        restored = true;
+        window.removeEventListener("afterprint", restoreAfterPrint);
+        window.removeEventListener("focus", restoreAfterPrint);
+        renderTablePage(hlTerms);
+      };
+      window.addEventListener("afterprint", restoreAfterPrint);
+      window.addEventListener("focus", restoreAfterPrint);
+
+      window.print();
+    }
+  </script>
+</body>
+</html>
