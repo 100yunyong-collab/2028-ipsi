@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>전국 193개교 수시 입결 탐색기 (2023–2026)</title>
+  <script src="ipgyeol_all.js"></script>
+  <style id="printOrientationStyle">
+    @page { size: A4 landscape; margin: 9mm 9mm; }
+  </style>
+  <style>
+    :root,
+    html[data-theme="dark"] {
+      --bg-body: #090e1a;
+      --bg-gradient: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.08), transparent 42%),
+                     radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.07), transparent 40%);
+      --bg-surface: #111827;
+      --bg-elevated: #172133;
+      --bg-input: #0d1422;
+      --bg-hover: #1d2a40;
+      --bg-table-head: #151f30;
+      --bg-table-stripe: rgba(255, 255, 255, 0.018);
+
+      --border: #233047;
+      --border-strong: #334663;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8b9bb4;
+      --text-faint: #64748b;
+
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.35);
+
+      --gold: #fde047;
+      --badge-gyogwa-bg: rgba(16, 185, 129, 0.18); --badge-gyogwa-fg: #6ee7b7; --badge-gyogwa-bd: rgba(52, 211, 153, 0.4);
+      --badge-hakjong-bg: rgba(99, 102, 241, 0.18); --badge-hakjong-fg: #a5b4fc; --badge-hakjong-bd: rgba(129, 140, 248, 0.4);
+      --badge-nonsul-bg: rgba(245, 158, 11, 0.18); --badge-nonsul-fg: #fcd34d; --badge-nonsul-bd: rgba(251, 191, 36, 0.4);
+      --badge-etc-bg: rgba(148, 163, 184, 0.16); --badge-etc-fg: #cbd5e1; --badge-etc-bd: rgba(148, 163, 184, 0.35);
+
+      --fit-up-bg: rgba(244, 63, 94, 0.18); --fit-up-fg: #fda4af; --fit-up-bd: rgba(251, 113, 133, 0.45);
+      --fit-ok-bg: rgba(16, 185, 129, 0.18); --fit-ok-fg: #6ee7b7; --fit-ok-bd: rgba(52, 211, 153, 0.45);
+      --fit-safe-bg: rgba(56, 189, 248, 0.16); --fit-safe-fg: #7dd3fc; --fit-safe-bd: rgba(56, 189, 248, 0.42);
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    html[data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-gradient: none;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-hover: #f1f5f9;
+      --bg-table-head: #f8fafc;
+      --bg-table-stripe: rgba(15, 23, 42, 0.015);
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-border: rgba(2, 132, 199, 0.35);
+      --gold: #b45309;
+      --badge-gyogwa-bg: #ecfdf5; --badge-gyogwa-fg: #047857; --badge-gyogwa-bd: #a7f3d0;
+      --badge-hakjong-bg: #eef2ff; --badge-hakjong-fg: #4338ca; --badge-hakjong-bd: #c7d2fe;
+      --badge-nonsul-bg: #fffbeb; --badge-nonsul-fg: #b45309; --badge-nonsul-bd: #fde68a;
+      --badge-etc-bg: #f1f5f9; --badge-etc-fg: #475569; --badge-etc-bd: #cbd5e1;
+      --fit-up-bg: #fff1f2; --fit-up-fg: #be123c; --fit-up-bd: #fecdd3;
+      --fit-ok-bg: #ecfdf5; --fit-ok-fg: #047857; --fit-ok-bd: #a7f3d0;
+      --fit-safe-bg: #e0f2fe; --fit-safe-fg: #0369a1; --fit-safe-bd: #7dd3fc;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background-color: var(--bg-body);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px 20px 28px;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    a { text-decoration: none; color: inherit; }
+
+    .app-shell {
+      max-width: 1740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header & Cross-Page Tabs */
+    .app-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand { display: flex; flex-direction: column; gap: 3px; }
+    .brand-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+    .brand p { font-size: 12px; color: var(--text-muted); }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .nav-tab {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .nav-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .db-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 34px; padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated);
+      color: var(--text-secondary); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--bg-hover); border-color: var(--accent-border); color: var(--text-primary); }
+    .btn-primary { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent); color: #09101d; }
+    .btn-sm { height: 29px; padding: 0 9px; font-size: 11.8px; border-radius: 7px; }
+    .btn-ghost { background: transparent; border-color: var(--border); color: var(--text-muted); }
+    .select-compact {
+      height: 34px; padding: 0 9px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated);
+      color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Reverse Grade Search Highlight Card */
+    .grade-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 13px;
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .grade-bar-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .grade-input-num {
+      width: 78px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+    .grade-input-num:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .grade-hint { font-size: 12px; color: var(--text-muted); }
+
+    /* Filter Panel */
+    .filter-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .filter-grid-top {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.4fr) minmax(170px, 0.8fr) minmax(130px, 0.55fr);
+      gap: 12px;
+      align-items: end;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 5px; position: relative; }
+    .field-label-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .field-label { font-size: 11.8px; font-weight: 700; color: var(--text-muted); }
+    .text-input, .select-full {
+      width: 100%; height: 38px; padding: 0 11px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-input);
+      color: var(--text-primary); font-size: 13px; outline: none;
+    }
+    .text-input:focus, .select-full:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .toggle-inline { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none; }
+    .toggle-inline input { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+
+    /* Multi-univ dropdown */
+    .univ-picker-btn {
+      width: 100%; height: 38px; padding: 0 11px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--bg-input);
+      font-size: 13px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .univ-dropdown {
+      position: absolute; top: calc(100% + 5px); left: 0; width: 340px; max-width: 92vw;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 11px; box-shadow: var(--shadow-lg); z-index: 90;
+      padding: 10px; display: none; flex-direction: column; gap: 8px;
+    }
+    .univ-dropdown.open { display: flex; }
+    .univ-checklist {
+      max-height: 250px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 5px;
+    }
+    .univ-check-item {
+      display: flex; align-items: center; gap: 5px; padding: 4px 6px;
+      border-radius: 5px; font-size: 12px; cursor: pointer; color: var(--text-secondary);
+    }
+    .univ-check-item:hover { background: var(--bg-hover); }
+    .univ-check-item input { accent-color: var(--accent); }
+    .selected-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .tag-chip {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+    }
+    .tag-chip button { border: none; background: none; color: inherit; cursor: pointer; }
+
+    /* Pills */
+    .filter-pills-row {
+      display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center;
+      padding-top: 9px; border-top: 1px solid var(--border);
+    }
+    .pill-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .pill-group-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-right: 3px; }
+    .filter-pill {
+      height: 27px; padding: 0 10px; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--bg-elevated);
+      color: var(--text-muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .filter-pill:hover { color: var(--text-primary); border-color: var(--accent-border); }
+    .filter-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    /* Status Bar */
+    .status-bar {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 15px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+    }
+    .status-left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+    .count-num { font-size: 16px; font-weight: 800; color: var(--accent); }
+    .mini-stat { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; border: 1px solid transparent; }
+    .selection-bar {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px;
+      border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border); font-size: 12px;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 13px; overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .table-scroll { width: 100%; overflow-x: auto; max-height: 64vh; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.6px; text-align: left; }
+    thead th {
+      position: sticky; top: 0; z-index: 10;
+      background: var(--bg-table-head); color: var(--text-muted);
+      font-size: 11.5px; font-weight: 700; padding: 10px 9px;
+      border-bottom: 1px solid var(--border-strong); white-space: nowrap; user-select: none;
+    }
+    thead th.sortable { cursor: pointer; }
+    thead th.sortable:hover { color: var(--accent); }
+    tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s ease; }
+    tbody tr:nth-child(even) { background: var(--bg-table-stripe); }
+    tbody tr:hover { background: var(--bg-hover); }
+    tbody tr.row-selected { background: var(--accent-soft); }
+    td { padding: 9px 9px; vertical-align: middle; color: var(--text-secondary); }
+    .col-check { width: 34px; text-align: center; }
+    .col-check input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+    .num-cell { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ctr-cell { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .type-badge {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid transparent; white-space: nowrap;
+    }
+    .badge-gyogwa { background: var(--badge-gyogwa-bg); color: var(--badge-gyogwa-fg); border-color: var(--badge-gyogwa-bd); }
+    .badge-hakjong { background: var(--badge-hakjong-bg); color: var(--badge-hakjong-fg); border-color: var(--badge-hakjong-bd); }
+    .badge-nonsul { background: var(--badge-nonsul-bg); color: var(--badge-nonsul-fg); border-color: var(--badge-nonsul-bd); }
+    .badge-etc { background: var(--badge-etc-bg); color: var(--badge-etc-fg); border-color: var(--badge-etc-bd); }
+
+    .fit-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; border: 1px solid transparent; }
+    .fit-up { background: var(--fit-up-bg); color: var(--fit-up-fg); border-color: var(--fit-up-bd); }
+    .fit-ok { background: var(--fit-ok-bg); color: var(--fit-ok-fg); border-color: var(--fit-ok-bd); }
+    .fit-safe { background: var(--fit-safe-bg); color: var(--fit-safe-fg); border-color: var(--fit-safe-bd); }
+
+    .g5-val { font-size: 13.5px; font-weight: 800; color: var(--gold); }
+    .sub-muted { font-size: 11px; color: var(--text-muted); display: block; }
+    .yr-tag {
+      font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 4px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-muted); margin-right: 3px;
+    }
+    .warn-dot { color: #fbbf24; font-size: 11px; margin-left: 3px; }
+    .trend-up { color: #fda4af; font-weight: 700; font-size: 11.5px; }
+    .trend-dn { color: #6ee7b7; font-weight: 700; font-size: 11.5px; }
+    .trend-eq { color: var(--text-faint); font-size: 11.5px; }
+    html[data-theme="light"] .trend-up { color: #be123c; }
+    html[data-theme="light"] .trend-dn { color: #047857; }
+
+    .empty-state { text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 14px; }
+    .table-footer {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 9px 15px; background: var(--bg-table-head); border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 200;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 760px; max-height: 90vh;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 15px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      padding: 15px 20px; background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .modal-table th, .modal-table td { padding: 7px 8px; border: 1px solid var(--border); text-align: center; font-variant-numeric: tabular-nums; }
+    .modal-table th { background: var(--bg-table-head); color: var(--text-muted); font-size: 11.5px; position: static; }
+    .calc-box {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+      padding: 12px 14px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border);
+    }
+
+    .print-only-header { display: none; }
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, body { background: #fff !important; background-image: none !important; color: #0f172a !important; padding: 0 !important; font-size: 8.8pt !important; }
+      .app-header, .grade-bar, .filter-panel, .status-bar, .table-footer, .modal-overlay, .col-check { display: none !important; }
+      .print-only-header {
+        display: block !important; border: 1.5px solid #1e293b; border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; background: #f8fafc !important;
+      }
+      .print-only-header h2 { font-size: 13pt; margin-bottom: 3px; }
+      .print-sub { font-size: 8.5pt; color: #334155; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .table-card { border: none !important; box-shadow: none !important; }
+      .table-scroll { max-height: none !important; overflow: visible !important; }
+      table { font-size: 8pt !important; }
+      thead { display: table-header-group !important; }
+      thead th { position: static !important; background: #e2e8f0 !important; color: #0f172a !important; border: 1px solid #94a3b8 !important; padding: 4px 5px !important; }
+      tbody tr { break-inside: avoid !important; background: #fff !important; }
+      tbody tr:nth-child(even) { background: #f8fafc !important; }
+      td { border: 1px solid #cbd5e1 !important; color: #0f172a !important; padding: 4px 5px !important; }
+      .g5-val { color: #b45309 !important; }
+      .sub-muted { color: #475569 !important; }
+      .badge-gyogwa { background: #ecfdf5 !important; color: #065f46 !important; border-color: #6ee7b7 !important; }
+      .badge-hakjong { background: #eef2ff !important; color: #3730a3 !important; border-color: #a5b4fc !important; }
+      .badge-nonsul { background: #fffbeb !important; color: #92400e !important; border-color: #fcd34d !important; }
+      .fit-up { background: #fff1f2 !important; color: #9f1239 !important; }
+      .fit-ok { background: #ecfdf5 !important; color: #065f46 !important; }
+      .fit-safe { background: #e0f2fe !important; color: #0369a1 !important; }
+    }
+
+    @media (max-width: 1080px) {
+      .filter-grid-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .filter-grid-top { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 헤더 -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-top">
+          <h1>전국 193개교 수시 입결 탐색기</h1>
+          <span class="db-pill" id="dbStatusPill">로딩 중…</span>
+        </div>
+        <p>2023–2026학년도 수시 입결 4개년 추이 · 내신(5/9등급) 기반 상향/적정/안정 역검색 · 조견표 내장</p>
+      </div>
+      <nav class="nav-tabs" aria-label="페이지 전환">
+        <a class="nav-tab" href="index.html">2028 전형요강 (33개교)</a>
+        <a class="nav-tab active" href="ipgyeol.html">전국 입결 탐색 (193개교)</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn" onclick="openRankModal()">📊 조견표 환산기</button>
+        <button class="btn" id="btnTheme" onclick="toggleTheme()">☀️ 라이트 모드</button>
+        <select class="select-compact" id="selOrient" onchange="updateOrient()">
+          <option value="landscape" selected>A4 가로</option>
+          <option value="portrait">A4 세로</option>
+        </select>
+        <button class="btn btn-primary" onclick="handlePrint(false)">🖨️ 인쇄 / PDF</button>
+      </div>
+    </header>
+
+    <!-- 인쇄 전용 헤더 -->
+    <section class="print-only-header">
+      <h2>2026 전국 수시 입결 상담 자료 (2023–2026학년도)</h2>
+      <div class="print-sub">
+        <span id="printFilterSummary">-</span>
+        <span id="printMetaInfo">-</span>
+      </div>
+      <div style="margin-top:5px; padding-top:4px; border-top:1px dashed #cbd5e1; font-size:8.5pt; color:#475569;">
+        학생명: __________________ &nbsp;|&nbsp; 내신 등급: __________ &nbsp;|&nbsp; 상담 메모: ______________________________________________
+      </div>
+    </section>
+
+    <!-- 성적 기반 역검색 바 -->
+    <section class="grade-bar">
+      <div class="grade-bar-title">🎯 내 내신 기반 역검색</div>
+      <select class="select-compact" id="selGradeScale" onchange="onGradeFilterChange()">
+        <option value="5" selected>5등급제 내신</option>
+        <option value="9">9등급제 내신</option>
+      </select>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="field-label">내 등급</span>
+        <input type="number" step="0.05" min="1" max="9" placeholder="예: 2.15" class="grade-input-num" id="inpMyGrade" oninput="scheduleFilter()">
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span class="field-label">상향 폭</span>
+        <input type="number" step="0.1" min="0" max="3" value="0.5" class="grade-input-num" style="width:64px; color:var(--text-primary);" id="inpGradeUp" oninput="scheduleFilter()">
+        <span class="field-label">안정 폭</span>
+        <input type="number" step="0.1" min="0" max="3" value="0.7" class="grade-input-num" style="width:64px; color:var(--text-primary);" id="inpGradeDown" oninput="scheduleFilter()">
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost" onclick="clearMyGrade()">성적 해제</button>
+      <span class="grade-hint" id="gradeConvertHint">등급 입력 시 상향/적정/안정 자동 분류 및 대응 등급(5↔9)이 표시됩니다.</span>
+    </section>
+
+    <!-- 다중 필터 패널 -->
+    <section class="filter-panel">
+      <div class="filter-grid-top">
+        <div class="field-group" id="univPickerGroup">
+          <div class="field-label-row">
+            <label class="field-label">대학명 (193개교 다중 선택)</label>
+            <button type="button" class="btn btn-ghost btn-sm" style="height:20px; padding:0 6px; font-size:10.5px;" onclick="clearUnivs()">전체</button>
+          </div>
+          <button type="button" class="univ-picker-btn" onclick="toggleUnivDD()">
+            <span id="univPickerText">전체 대학 (193개교)</span>
+            <span style="font-size:10px; color:var(--text-muted);">▼</span>
+          </button>
+          <div class="univ-dropdown" id="univDD">
+            <input type="text" class="text-input" style="height:32px; font-size:12px;" id="txtUnivSearch" placeholder="대학명 검색…" oninput="renderUnivChecklist()">
+            <div class="univ-checklist" id="univChecklist"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px solid var(--border); font-size:11.5px; color:var(--text-muted);">
+              <span id="univCountLbl">전체</span>
+              <div style="display:flex; gap:5px;">
+                <button type="button" class="btn btn-sm" onclick="clearUnivs()">해제</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="closeUnivDD()">완료</button>
+              </div>
+            </div>
+          </div>
+          <div class="selected-tags" id="selectedUnivTags"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label class="field-label" for="txtKeyword">학과 / 전형 키워드 (쉼표로 복수 검색)</label>
+            <label class="toggle-inline"><input type="checkbox" id="chkSyn" checked onchange="scheduleFilter()">동의어 확장</label>
+          </div>
+          <input type="text" class="text-input" id="txtKeyword" placeholder="예: 간호, 컴공, 의예, 경영, 물리치료, 지역인재" oninput="scheduleFilter()">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="selSub">소계열</label>
+          <select class="select-full" id="selSub" onchange="applyFilters()">
+            <option value="">전체 소계열</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="selYear">기준 연도</label>
+          <select class="select-full" id="selYear" onchange="applyFilters()">
+            <option value="26" selected>2026학년도</option>
+            <option value="25">2025학년도</option>
+            <option value="24">2024학년도</option>
+            <option value="23">2023학년도</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-pills-row">
+        <div class="pill-group" id="regionPills">
+          <span class="pill-group-title">지역</span>
+        </div>
+      </div>
+
+      <div class="filter-pills-row">
+        <div class="pill-group" id="typePills">
+          <span class="pill-group-title">전형유형</span>
+          <button type="button" class="filter-pill active" data-type="" onclick="toggleType('')">전체</button>
+          <button type="button" class="filter-pill" data-type="교과" onclick="toggleType('교과')">교과</button>
+          <button type="button" class="filter-pill" data-type="종합" onclick="toggleType('종합')">종합</button>
+          <button type="button" class="filter-pill" data-type="논술" onclick="toggleType('논술')">논술</button>
+        </div>
+
+        <div class="pill-group" id="catPills">
+          <span class="pill-group-title">계열</span>
+          <button type="button" class="filter-pill active" data-cat="" onclick="toggleCat('')">전체</button>
+        </div>
+
+        <label class="toggle-inline"><input type="checkbox" id="chkFallbackYr" checked onchange="applyFilters()">기준연도 미수록 시 최신연도 대체</label>
+        <label class="toggle-inline"><input type="checkbox" id="chkUnderOne" onchange="applyFilters()">미충원(실경쟁률&lt;1)만</label>
+        <label class="toggle-inline"><input type="checkbox" id="chkHideInv" onchange="applyFilters()">50%&gt;70% 역전 제외</label>
+
+        <button type="button" class="btn btn-sm" style="margin-left:auto;" onclick="resetAll()">↺ 초기화</button>
+      </div>
+    </section>
+
+    <!-- 결과 요약 바 -->
+    <section class="status-bar">
+      <div class="status-left">
+        <div>검색 결과 <span class="count-num" id="lblCount">0</span>건 <span style="font-size:12px; color:var(--text-muted);" id="lblScope"></span></div>
+        <div id="fitBreakdown" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+        <div id="typeBreakdown" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+      </div>
+      <div class="selection-bar">
+        <span>선택 <strong id="lblSelCount" style="color:var(--accent);">0</strong>건</span>
+        <button type="button" class="btn btn-sm" id="btnSelOnly" onclick="toggleSelOnly()" disabled>선택만 보기</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPrintSel" onclick="handlePrint(true)" disabled>선택 인쇄/PDF</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClearSel" onclick="clearSel()" disabled>해제</button>
+      </div>
+    </section>
+
+    <!-- 결과 테이블 -->
+    <section class="table-card">
+      <div class="table-scroll" id="tableScroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-check"><input type="checkbox" id="chkAllVis" onchange="toggleSelectVisible(this.checked)"></th>
+              <th class="sortable" onclick="sortBy('reg')">지역 <span id="s_reg"></span></th>
+              <th class="sortable" onclick="sortBy('univ')">대학 <span id="s_univ"></span></th>
+              <th class="sortable" onclick="sortBy('type')">유형 <span id="s_type"></span></th>
+              <th>전형명</th>
+              <th>소계열</th>
+              <th class="sortable" onclick="sortBy('dept')">학과(모집단위) <span id="s_dept"></span></th>
+              <th class="ctr-cell">계열</th>
+              <th class="ctr-cell" id="thFit" style="display:none;">진단</th>
+              <th class="sortable ctr-cell" onclick="sortBy('g70_5')">70%컷(5/9등급) <span id="s_g70_5"></span></th>
+              <th class="ctr-cell" title="직전 연도 대비 9등급 70%컷 변화 (▼ 하락=완화, ▲ 상승=강화)">추이</th>
+              <th class="sortable num-cell" onclick="sortBy('comp')">경쟁률/추합 <span id="s_comp"></span></th>
+              <th class="sortable num-cell" onclick="sortBy('realComp')">실경쟁률 <span id="s_realComp"></span></th>
+              <th class="sortable num-cell" onclick="sortBy('capa')">모집 <span id="s_capa"></span></th>
+            </tr>
+          </thead>
+          <tbody id="resultBody">
+            <tr><td colspan="14" class="empty-state">데이터 로딩 중…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <div id="lblPageInfo">0건</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <select class="select-compact" id="selPageSize" style="height:28px;" onchange="changePageSize()">
+            <option value="50">50건</option>
+            <option value="100" selected>100건</option>
+            <option value="200">200건</option>
+            <option value="500">500건</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="btnPrev" onclick="changePage(-1)">◀</button>
+          <span id="lblPageNum" style="min-width:58px; text-align:center;">1 / 1</span>
+          <button type="button" class="btn btn-sm" id="btnNext" onclick="changePage(1)">▶</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 4개년 추이 상세 모달 -->
+  <div class="modal-overlay" id="detailModal" onclick="closeDetailModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <div id="modalBadges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:5px;"></div>
+          <h2 id="modalTitle" style="font-size:16.5px; font-weight:800;">-</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeDetailModal()">✕ 닫기</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalWarnNote" style="display:none; padding:8px 11px; border-radius:8px; font-size:12px; background:rgba(245,158,11,0.14); border:1px solid rgba(251,191,36,0.4); color:#fcd34d;"></div>
+        <table class="modal-table">
+          <thead>
+            <tr>
+              <th>연도</th><th>모집인원</th><th>경쟁률</th><th>실경쟁률</th><th>추합</th>
+              <th>50%컷(9등급)</th><th>70%컷(9등급)</th><th>70%컷(5등급환산)</th>
+            </tr>
+          </thead>
+          <tbody id="modalYearsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 조견표 환산기 모달 -->
+  <div class="modal-overlay" id="rankModal" onclick="closeRankModal()">
+    <div class="modal-card" style="max-width:720px;" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:16.5px; font-weight:800;">내신 5등급 ↔ 9등급 · 예상 석차 조견표</h2>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">부산교육청 분석자료 참조 (2026입결DB 조견표 시트 내장)</p>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeRankModal()">✕ 닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="calc-box">
+          <label style="font-size:12px; font-weight:700;">전교생 수
+            <input type="number" id="calcStudents" value="266" min="10" max="1000" class="grade-input-num" style="width:74px; margin-left:4px;" oninput="renderRankTable()">
+          </label>
+          <label style="font-size:12px; font-weight:700;">내신(9등급)
+            <input type="number" step="0.05" min="1" max="9" id="calcG9" placeholder="2.00" class="grade-input-num" style="width:74px; margin-left:4px;" oninput="calcFrom9()">
+          </label>
+          <div id="calcResult" style="font-size:13px; color:var(--accent); font-weight:700;"></div>
+        </div>
+        <table class="modal-table">
+          <thead>
+            <tr>
+              <th>누적비</th><th>5등급</th><th>9등급</th><th id="thCalcRank">266명 기준 석차</th>
+              <th>100명</th><th>200명</th><th>300명</th>
+            </tr>
+          </thead>
+          <tbody id="rankTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SYN_GROUPS = [
+      { triggers: ["의예", "의대", "의학"], terms: ["의예", "의학과", "의학부"] },
+      { triggers: ["치의", "치대"], terms: ["치의예", "치의학", "치과"] },
+      { triggers: ["한의", "한의대"], terms: ["한의예", "한의학"] },
+      { triggers: ["수의", "수의대"], terms: ["수의예", "수의학"] },
+      { triggers: ["약학", "약대"], terms: ["약학", "제약", "한약"] },
+      { triggers: ["간호", "간호대"], terms: ["간호"] },
+      { triggers: ["컴공", "컴퓨터", "소프트웨어", "SW"], terms: ["컴퓨터", "소프트웨어", "SW", "전산", "컴퓨팅"] },
+      { triggers: ["인공지능", "AI"], terms: ["인공지능", "AI", "지능정보"] },
+      { triggers: ["반도체"], terms: ["반도체", "나노"] },
+      { triggers: ["전자", "전기", "전전"], terms: ["전자", "전기", "정보통신"] },
+      { triggers: ["기계", "로봇"], terms: ["기계", "로봇", "메카트로닉스"] },
+      { triggers: ["화공", "화학공학"], terms: ["화공", "화학공학", "화학"] },
+      { triggers: ["신소재", "재료"], terms: ["신소재", "재료", "고분자"] },
+      { triggers: ["경영"], terms: ["경영", "비즈니스", "회계", "세무", "금융"] },
+      { triggers: ["경제"], terms: ["경제", "통상", "무역"] },
+      { triggers: ["자유전공", "자율전공", "무전공"], terms: ["자유전공", "자율전공", "자율학부", "무전공", "광역"] },
+      { triggers: ["교대", "초등교육"], terms: ["초등교육"] }
+    ];
+
+    let ALL = [];
+    let filtered = [];
+    let selectedIds = new Set();
+    let timer = null;
+
+    const st = {
+      regions: new Set(),
+      univs: new Set(),
+      types: new Set(),
+      cats: new Set(),
+      sub: "",
+      year: "26",
+      fallbackYr: true,
+      underOne: false,
+      hideInv: false,
+      selOnly: false,
+      sortKey: "univ",
+      sortAsc: true,
+      page: 1,
+      pageSize: 100
+    };
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function lookup5From9(g9) {
+      if (!window.IPGYEOL_ALL || !g9) return null;
+      const tbl = IPGYEOL_ALL.map9to5;
+      for (const [max9, g5] of tbl) {
+        if (g9 <= max9) return g5;
+      }
+      return 5.0;
+    }
+
+    function lookup9From5(g5) {
+      if (!window.IPGYEOL_ALL || !g5) return null;
+      const tbl = IPGYEOL_ALL.map9to5;
+      for (const [max9, v5] of tbl) {
+        if (v5 >= g5) return max9;
+      }
+      return 9.0;
+    }
+
+    function getActiveYrData(row) {
+      const target = st.year;
+      if (row.yrs[target]) return { yr: "20" + target, d: row.yrs[target] };
+      if (!st.fallbackYr) return null;
+      for (const y of ["26", "25", "24", "23"]) {
+        if (row.yrs[y]) return { yr: "20" + y, d: row.yrs[y] };
+      }
+      return null;
+    }
+
+    function getPrevYrG70(row, activeYrShort) {
+      const order = ["26", "25", "24", "23"];
+      const i = order.indexOf(activeYrShort);
+      if (i === -1) return null;
+      for (let j = i + 1; j < order.length; j++) {
+        const prev = row.yrs[order[j]];
+        if (prev && prev[4] !== null) return prev[4];
+      }
+      return null;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const saved = localStorage.getItem("ipsi_theme") || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+      document.getElementById("btnTheme").textContent = saved === "dark" ? "☀️ 라이트 모드" : "🌙 다크 모드";
+
+      if (typeof IPGYEOL_ALL === "undefined") {
+        document.getElementById("resultBody").innerHTML = `<tr><td colspan="14" class="empty-state"><strong>ipgyeol_all.js</strong> 파일을 찾을 수 없습니다.</td></tr>`;
+        return;
+      }
+
+      const D = IPGYEOL_ALL;
+      ALL = D.rows.map((r, idx) => ({
+        id: idx,
+        reg: D.regions[r[0]],
+        univ: D.univs[r[1]],
+        type: D.types[r[2]],
+        track: r[3],
+        sub: D.subs[r[4]],
+        dept: r[5],
+        cat: D.cats[r[6]],
+        flags: r[7],
+        yrs: r[8],
+        blob: `${D.univs[r[1]]} ${r[3]} ${D.subs[r[4]]} ${r[5]}`.toLowerCase()
+      }));
+
+      document.getElementById("dbStatusPill").textContent =
+        `${D.meta.univCount}개 대학 · ${ALL.length.toLocaleString()}건 (원본 ${D.meta.totalSourceRows.toLocaleString()}건)`;
+      document.getElementById("lblScope").textContent = `(전체 ${ALL.length.toLocaleString()}건)`;
+
+      // Populate region pills
+      const regBox = document.getElementById("regionPills");
+      regBox.innerHTML = `<span class="pill-group-title">지역</span><button type="button" class="filter-pill active" data-reg="" onclick="toggleRegion('')">전체</button>` +
+        D.regions.map(rg => `<button type="button" class="filter-pill" data-reg="${esc(rg)}" onclick="toggleRegion('${esc(rg)}')">${esc(rg)}</button>`).join("");
+
+      // Populate cat pills
+      const catBox = document.getElementById("catPills");
+      catBox.innerHTML = `<span class="pill-group-title">계열</span><button type="button" class="filter-pill active" data-cat="" onclick="toggleCat('')">전체</button>` +
+        D.cats.map(c => `<button type="button" class="filter-pill" data-cat="${esc(c)}" onclick="toggleCat('${esc(c)}')">${esc(c)}</button>`).join("");
+
+      // Populate sub select
+      const selSub = document.getElementById("selSub");
+      [...D.subs].filter(Boolean).sort((a,b) => a.localeCompare(b,"ko-KR")).forEach(s => selSub.add(new Option(s, s)));
+
+      // URL params
+      const params = new URLSearchParams(location.search);
+      if (params.get("dept")) document.getElementById("txtKeyword").value = params.get("dept");
+      if (params.get("univ")) {
+        params.get("univ").split(",").forEach(u => { if (D.univs.includes(u.trim())) st.univs.add(u.trim()); });
+        syncUnivUI();
+      }
+      if (params.get("region")) {
+        params.get("region").split(",").forEach(rg => { if (D.regions.includes(rg.trim())) st.regions.add(rg.trim()); });
+        syncPillSet("#regionPills", "reg", st.regions);
+      }
+
+      renderUnivChecklist();
+      renderRankTable();
+      applyFilters();
+
+      document.addEventListener("click", e => {
+        if (!document.getElementById("univPickerGroup").contains(e.target)) closeUnivDD();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") { closeDetailModal(); closeRankModal(); closeUnivDD(); }
+      });
+    });
+
+    function toggleTheme() {
+      const next = (document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
+      localStorage.setItem("ipsi_theme", next);
+      document.documentElement.setAttribute("data-theme", next);
+      document.getElementById("btnTheme").textContent = next === "dark" ? "☀️ 라이트 모드" : "🌙 다크 모드";
+    }
+    function updateOrient() {
+      const o = document.getElementById("selOrient").value;
+      document.getElementById("printOrientationStyle").textContent = `@page { size: A4 ${o}; margin: 9mm 8mm; }`;
+    }
+
+    function toggleUnivDD() { document.getElementById("univDD").classList.toggle("open"); }
+    function closeUnivDD() { document.getElementById("univDD").classList.remove("open"); }
+    function renderUnivChecklist() {
+      const q = document.getElementById("txtUnivSearch").value.trim().toLowerCase();
+      const sorted = [...IPGYEOL_ALL.univs].sort((a,b) => a.localeCompare(b,"ko-KR")).filter(u => !q || u.toLowerCase().includes(q));
+      document.getElementById("univChecklist").innerHTML = sorted.map(u => `
+        <label class="univ-check-item">
+          <input type="checkbox" ${st.univs.has(u) ? "checked" : ""} onchange="toggleUniv('${esc(u)}')">
+          <span>${esc(u)}</span>
+        </label>`).join("");
+    }
+    function toggleUniv(u) {
+      if (st.univs.has(u)) st.univs.delete(u); else st.univs.add(u);
+      syncUnivUI(); applyFilters();
+    }
+    function clearUnivs() { st.univs.clear(); syncUnivUI(); applyFilters(); }
+    function syncUnivUI() {
+      const n = st.univs.size;
+      document.getElementById("univPickerText").textContent = n === 0 ? `전체 대학 (${IPGYEOL_ALL.univs.length}개교)` : (n === 1 ? [...st.univs][0] : `${[...st.univs][0]} 외 ${n-1}개교`);
+      document.getElementById("univCountLbl").textContent = n === 0 ? "전체" : `${n}개교 선택`;
+      document.getElementById("selectedUnivTags").innerHTML = [...st.univs].map(u => `<span class="tag-chip">${esc(u)}<button onclick="toggleUniv('${esc(u)}')">✕</button></span>`).join("");
+      renderUnivChecklist();
+    }
+
+    function syncPillSet(sel, attr, set) {
+      document.querySelectorAll(`${sel} .filter-pill`).forEach(b => {
+        const v = b.dataset[attr];
+        b.classList.toggle("active", v === "" ? set.size === 0 : set.has(v));
+      });
+    }
+    function toggleRegion(v) { if (v==="") st.regions.clear(); else st.regions.has(v)?st.regions.delete(v):st.regions.add(v); syncPillSet("#regionPills","reg",st.regions); st.page=1; applyFilters(); }
+    function toggleType(v) { if (v==="") st.types.clear(); else st.types.has(v)?st.types.delete(v):st.types.add(v); syncPillSet("#typePills","type",st.types); st.page=1; applyFilters(); }
+    function toggleCat(v) { if (v==="") st.cats.clear(); else st.cats.has(v)?st.cats.delete(v):st.cats.add(v); syncPillSet("#catPills","cat",st.cats); st.page=1; applyFilters(); }
+
+    function onGradeFilterChange() {
+      document.getElementById("inpMyGrade").placeholder = document.getElementById("selGradeScale").value === "5" ? "예: 2.15" : "예: 3.40";
+      applyFilters();
+    }
+    function clearMyGrade() { document.getElementById("inpMyGrade").value = ""; applyFilters(); }
+    function scheduleFilter() { clearTimeout(timer); timer = setTimeout(() => { st.page = 1; applyFilters(); }, 100); }
+
+    function resetAll() {
+      st.regions.clear(); st.univs.clear(); st.types.clear(); st.cats.clear();
+      st.sub = ""; st.year = "26"; st.selOnly = false; st.page = 1;
+      document.getElementById("txtKeyword").value = "";
+      document.getElementById("selSub").value = "";
+      document.getElementById("selYear").value = "26";
+      document.getElementById("inpMyGrade").value = "";
+      document.getElementById("chkFallbackYr").checked = true;
+      document.getElementById("chkUnderOne").checked = false;
+      document.getElementById("chkHideInv").checked = false;
+      document.getElementById("btnSelOnly").classList.remove("btn-primary");
+      syncUnivUI(); syncPillSet("#regionPills","reg",st.regions); syncPillSet("#typePills","type",st.types); syncPillSet("#catPills","cat",st.cats);
+      applyFilters();
+    }
+
+    function expandTerms(raw, useSyn) {
+      const segs = raw.split(",").map(s => s.trim()).filter(Boolean);
+      const out = new Set();
+      segs.forEach(seg => {
+        const l = seg.toLowerCase();
+        out.add(l);
+        if (useSyn) {
+          SYN_GROUPS.forEach(g => {
+            if (g.triggers.some(t => t.toLowerCase() === l || (l.length >= 3 && t.toLowerCase().includes(l)))) {
+              g.terms.forEach(tm => out.add(tm.toLowerCase()));
+            }
+          });
+        }
+      });
+      return [...out];
+    }
+
+    function applyFilters() {
+      st.sub = document.getElementById("selSub").value;
+      st.year = document.getElementById("selYear").value;
+      st.fallbackYr = document.getElementById("chkFallbackYr").checked;
+      st.underOne = document.getElementById("chkUnderOne").checked;
+      st.hideInv = document.getElementById("chkHideInv").checked;
+
+      const useSyn = document.getElementById("chkSyn").checked;
+      const terms = expandTerms(document.getElementById("txtKeyword").value, useSyn);
+
+      const scale = document.getElementById("selGradeScale").value;
+      const myGradeRaw = parseFloat(document.getElementById("inpMyGrade").value);
+      const hasGrade = Number.isFinite(myGradeRaw) && myGradeRaw >= 1 && myGradeRaw <= 9;
+      const upBand = Math.max(0, parseFloat(document.getElementById("inpGradeUp").value) || 0.5);
+      const dnBand = Math.max(0, parseFloat(document.getElementById("inpGradeDown").value) || 0.7);
+
+      const hint = document.getElementById("gradeConvertHint");
+      if (hasGrade) {
+        const eq = scale === "5" ? `≈ 9등급 ${lookup9From5(myGradeRaw)?.toFixed(2)}` : `≈ 5등급 ${lookup5From9(myGradeRaw)?.toFixed(2)}`;
+        hint.textContent = `기준: ${scale}등급제 ${myGradeRaw.toFixed(2)} (${eq}) · 범위 ${(myGradeRaw - upBand).toFixed(2)} ~ ${(myGradeRaw + dnBand).toFixed(2)}`;
+      } else {
+        hint.textContent = "등급 입력 시 상향/적정/안정 자동 분류 및 대응 등급(5↔9)이 표시됩니다.";
+      }
+
+      document.getElementById("thFit").style.display = hasGrade ? "" : "none";
+
+      filtered = [];
+      for (const row of ALL) {
+        if (st.selOnly && !selectedIds.has(row.id)) continue;
+        if (st.regions.size > 0 && !st.regions.has(row.reg)) continue;
+        if (st.univs.size > 0 && !st.univs.has(row.univ)) continue;
+        if (st.types.size > 0 && !st.types.has(row.type)) continue;
+        if (st.cats.size > 0 && !st.cats.has(row.cat)) continue;
+        if (st.sub && row.sub !== st.sub) continue;
+        if (st.hideInv && (row.flags & 2)) continue;
+        if (terms.length > 0 && !terms.some(t => row.blob.includes(t))) continue;
+
+        const act = getActiveYrData(row);
+        if (!act) continue;
+        const [capa, comp, add, g50, g70, g70_5, realComp] = act.d;
+        if (st.underOne && (realComp === null || realComp >= 1)) continue;
+
+        let fit = "";
+        if (hasGrade) {
+          const cut = scale === "5" ? g70_5 : g70;
+          if (cut === null) continue;
+          const diff = cut - myGradeRaw;
+          if (diff < -upBand || diff > dnBand) continue;
+          if (diff < -0.15) fit = "up";
+          else if (diff <= 0.25) fit = "ok";
+          else fit = "safe";
+        }
+
+        filtered.push({
+          row, yr: act.yr, yrShort: act.yr.slice(2),
+          capa, comp, add, g50, g70, g70_5, realComp, fit
+        });
+      }
+
+      sortFiltered();
+      renderStatus(hasGrade);
+      renderTablePage(hasGrade);
+    }
+
+    function sortBy(key) {
+      if (st.sortKey === key) st.sortAsc = !st.sortAsc;
+      else { st.sortKey = key; st.sortAsc = true; }
+      ["reg","univ","type","dept","g70_5","comp","realComp","capa"].forEach(k => {
+        const el = document.getElementById("s_" + k);
+        if (el) el.textContent = st.sortKey === k ? (st.sortAsc ? "▲" : "▼") : "";
+      });
+      st.page = 1;
+      sortFiltered();
+      renderTablePage(document.getElementById("thFit").style.display !== "none");
+    }
+
+    function sortFiltered() {
+      const k = st.sortKey, dir = st.sortAsc ? 1 : -1;
+      filtered.sort((a, b) => {
+        if (k === "reg" || k === "univ" || k === "type" || k === "dept") {
+          return String(a.row[k]).localeCompare(String(b.row[k]), "ko-KR") * dir;
+        }
+        const va = a[k], vb = b[k];
+        if (va === null && vb === null) return 0;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        return (va - vb) * dir;
+      });
+    }
+
+    function renderStatus(hasGrade) {
+      document.getElementById("lblCount").textContent = filtered.length.toLocaleString();
+      const tc = { 교과: 0, 종합: 0, 논술: 0 };
+      const fc = { up: 0, ok: 0, safe: 0 };
+      filtered.forEach(x => {
+        if (tc[x.row.type] !== undefined) tc[x.row.type]++;
+        if (x.fit) fc[x.fit]++;
+      });
+      document.getElementById("fitBreakdown").innerHTML = hasGrade
+        ? `<span class="mini-stat fit-up">상향 ${fc.up}</span><span class="mini-stat fit-ok">적정 ${fc.ok}</span><span class="mini-stat fit-safe">안정 ${fc.safe}</span>`
+        : "";
+      document.getElementById("typeBreakdown").innerHTML = [
+        ["교과","badge-gyogwa"],["종합","badge-hakjong"],["논술","badge-nonsul"]
+      ].filter(([t]) => tc[t] > 0).map(([t,c]) => `<span class="mini-stat ${c}">${t} ${tc[t].toLocaleString()}</span>`).join("");
+
+      const cnt = selectedIds.size;
+      document.getElementById("lblSelCount").textContent = cnt.toLocaleString();
+      document.getElementById("btnSelOnly").disabled = cnt === 0 && !st.selOnly;
+      document.getElementById("btnPrintSel").disabled = cnt === 0;
+      document.getElementById("btnClearSel").disabled = cnt === 0;
+    }
+
+    function typeBadge(t) {
+      const c = t === "교과" ? "badge-gyogwa" : (t === "종합" ? "badge-hakjong" : (t === "논술" ? "badge-nonsul" : "badge-etc"));
+      return `<span class="type-badge ${c}">${esc(t)}</span>`;
+    }
+
+    function renderRows(tbody, list, hasGrade) {
+      const frag = document.createDocumentFragment();
+      list.forEach(x => {
+        const r = x.row;
+        const tr = document.createElement("tr");
+        const isSel = selectedIds.has(r.id);
+        if (isSel) tr.classList.add("row-selected");
+        tr.onclick = e => { if (e.target && e.target.type === "checkbox") return; openDetailModal(r); };
+
+        const prevG70 = getPrevYrG70(r, x.yrShort);
+        let trendHtml = `<span class="trend-eq">-</span>`;
+        if (prevG70 !== null && x.g70 !== null) {
+          const diff = x.g70 - prevG70;
+          if (Math.abs(diff) < 0.03) trendHtml = `<span class="trend-eq">—</span>`;
+          else if (diff < 0) trendHtml = `<span class="trend-dn">▲ ${Math.abs(diff).toFixed(2)}</span>`;
+          else trendHtml = `<span class="trend-up">▼ ${diff.toFixed(2)}</span>`;
+        }
+
+        const fitCell = hasGrade
+          ? `<td class="ctr-cell">${x.fit==="up"?`<span class="fit-badge fit-up">상향</span>`:(x.fit==="ok"?`<span class="fit-badge fit-ok">적정</span>`:`<span class="fit-badge fit-safe">안정</span>`)}</td>`
+          : "";
+        const warn = (r.flags & 2) ? `<span class="warn-dot" title="50%컷 > 70%컷 역전 확인 필요">⚠</span>` : "";
+
+        tr.innerHTML = `
+          <td class="col-check"><input type="checkbox" ${isSel?"checked":""} onclick="toggleRowSel(${r.id}, event)"></td>
+          <td style="white-space:nowrap; font-size:11.8px; color:var(--text-muted);">${esc(r.reg)}</td>
+          <td style="font-weight:700; color:var(--text-primary); white-space:nowrap;">${esc(r.univ)}</td>
+          <td class="ctr-cell">${typeBadge(r.type)}</td>
+          <td style="font-size:12px; max-width:170px;">${esc(r.track)}</td>
+          <td style="font-size:11.5px; color:var(--text-muted); white-space:nowrap;">${esc(r.sub)}</td>
+          <td style="font-weight:700; color:var(--accent);">${esc(r.dept)}</td>
+          <td class="ctr-cell" style="font-size:11.5px;">${esc(r.cat)}</td>
+          ${fitCell}
+          <td class="ctr-cell"><span class="yr-tag">'${x.yrShort}</span><span class="g5-val">${x.g70_5!==null?x.g70_5.toFixed(2):"-"}</span>${warn}<span class="sub-muted">9등급 ${x.g70!==null?x.g70.toFixed(2):"-"}</span></td>
+          <td class="ctr-cell">${trendHtml}</td>
+          <td class="num-cell">${x.comp!==null?x.comp+":1":"-"}<span class="sub-muted">${x.add!==null?"추합 "+x.add:""}</span></td>
+          <td class="num-cell" style="${x.realComp!==null&&x.realComp<1?'color:#fda4af; font-weight:700;':''}">${x.realComp!==null?x.realComp+":1":"-"}</td>
+          <td class="num-cell">${x.capa!==null?x.capa+"명":"-"}</td>
+        `;
+        frag.appendChild(tr);
+      });
+      tbody.innerHTML = "";
+      tbody.appendChild(frag);
+    }
+
+    function renderTablePage(hasGrade) {
+      const total = filtered.length;
+      const pages = Math.max(1, Math.ceil(total / st.pageSize));
+      if (st.page > pages) st.page = pages;
+      const start = (st.page - 1) * st.pageSize;
+      const slice = filtered.slice(start, start + st.pageSize);
+      document.getElementById("lblPageInfo").textContent = total === 0 ? "0건" : `${total.toLocaleString()}건 중 ${(start+1).toLocaleString()}–${Math.min(total,start+st.pageSize).toLocaleString()} 표시`;
+      document.getElementById("lblPageNum").textContent = `${st.page} / ${pages}`;
+      document.getElementById("btnPrev").disabled = st.page <= 1;
+      document.getElementById("btnNext").disabled = st.page >= pages;
+
+      const tbody = document.getElementById("resultBody");
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" class="empty-state">조건에 일치하는 입결 데이터가 없습니다.</td></tr>`;
+        return;
+      }
+      renderRows(tbody, slice, hasGrade);
+      document.getElementById("chkAllVis").checked = slice.every(x => selectedIds.has(x.row.id));
+    }
+
+    function changePageSize() { st.pageSize = Number(document.getElementById("selPageSize").value); st.page = 1; renderTablePage(document.getElementById("thFit").style.display !== "none"); }
+    function changePage(d) { st.page += d; renderTablePage(document.getElementById("thFit").style.display !== "none"); document.getElementById("tableScroll").scrollTop = 0; }
+
+    function toggleRowSel(id, e) { e.stopPropagation(); selectedIds.has(id)?selectedIds.delete(id):selectedIds.add(id); renderStatus(document.getElementById("thFit").style.display!=="none"); renderTablePage(document.getElementById("thFit").style.display!=="none"); }
+    function toggleSelectVisible(checked) {
+      const start = (st.page - 1) * st.pageSize;
+      filtered.slice(start, start + st.pageSize).forEach(x => checked ? selectedIds.add(x.row.id) : selectedIds.delete(x.row.id));
+      renderStatus(document.getElementById("thFit").style.display!=="none");
+      renderTablePage(document.getElementById("thFit").style.display!=="none");
+    }
+    function toggleSelOnly() { st.selOnly = !st.selOnly; document.getElementById("btnSelOnly").classList.toggle("btn-primary", st.selOnly); st.page = 1; applyFilters(); }
+    function clearSel() { selectedIds.clear(); st.selOnly = false; document.getElementById("btnSelOnly").classList.remove("btn-primary"); applyFilters(); }
+
+    function openDetailModal(row) {
+      document.getElementById("modalBadges").innerHTML = `<span class="db-pill">${esc(row.reg)}</span>${typeBadge(row.type)}<span class="db-pill">${esc(row.sub)}</span><span class="db-pill">${esc(row.cat)}</span>`;
+      document.getElementById("modalTitle").textContent = `[${row.univ}] ${row.track} · ${row.dept}`;
+
+      const warn = [];
+      if (row.flags & 1) warn.push("원본 엑셀의 전형유형(교과/종합) 표기가 보정되었거나 '확인필요' 항목입니다.");
+      if (row.flags & 2) warn.push("일부 연도에서 50%컷이 70%컷보다 낮게(역전) 기록되어 있습니다. 원본 확인을 권장합니다.");
+      const warnEl = document.getElementById("modalWarnNote");
+      if (warn.length) { warnEl.textContent = "⚠ " + warn.join(" / "); warnEl.style.display = "block"; }
+      else warnEl.style.display = "none";
+
+      const yrs = ["26","25","24","23"].filter(y => row.yrs[y]);
+      document.getElementById("modalYearsBody").innerHTML = yrs.map(y => {
+        const [capa, comp, add, g50, g70, g70_5, realComp] = row.yrs[y];
+        return `<tr>
+          <td><strong>20${y}</strong></td>
+          <td>${capa!==null?capa+"명":"-"}</td>
+          <td>${comp!==null?comp+":1":"-"}</td>
+          <td>${realComp!==null?realComp+":1":"-"}</td>
+          <td>${add!==null?add+"명":"-"}</td>
+          <td>${g50!==null?g50.toFixed(2):"-"}</td>
+          <td>${g70!==null?g70.toFixed(2):"-"}</td>
+          <td><strong class="g5-val">${g70_5!==null?g70_5.toFixed(2):"-"}</strong></td>
+        </tr>`;
+      }).join("");
+      document.getElementById("detailModal").classList.add("open");
+    }
+    function closeDetailModal() { document.getElementById("detailModal").classList.remove("open"); }
+
+    function openRankModal() { document.getElementById("rankModal").classList.add("open"); }
+    function closeRankModal() { document.getElementById("rankModal").classList.remove("open"); }
+    function renderRankTable() {
+      const n = Math.max(10, Number(document.getElementById("calcStudents").value) || 266);
+      document.getElementById("thCalcRank").textContent = `${n}명 기준 석차`;
+      document.getElementById("rankTableBody").innerHTML = IPGYEOL_ALL.gradeTable.map(([pct, g5, g9]) => `
+        <tr>
+          <td>${pct.toFixed(2)}%</td>
+          <td><strong class="g5-val">${g5.toFixed(1)}</strong></td>
+          <td>${g9.toFixed(1)}</td>
+          <td><strong>${Math.round(n * pct / 100)}등</strong></td>
+          <td>${Math.round(100 * pct / 100)}</td>
+          <td>${Math.round(200 * pct / 100)}</td>
+          <td>${Math.round(300 * pct / 100)}</td>
+        </tr>`).join("");
+      calcFrom9();
+    }
+    function calcFrom9() {
+      const g9 = parseFloat(document.getElementById("calcG9").value);
+      const n = Math.max(10, Number(document.getElementById("calcStudents").value) || 266);
+      const out = document.getElementById("calcResult");
+      if (!Number.isFinite(g9) || g9 < 1 || g9 > 9) { out.textContent = ""; return; }
+      const g5 = lookup5From9(g9);
+      const row = IPGYEOL_ALL.gradeTable.find(r => r[2] >= g9) || IPGYEOL_ALL.gradeTable[IPGYEOL_ALL.gradeTable.length - 1];
+      out.textContent = `→ 5등급 환산 약 ${g5.toFixed(2)} · 누적비 약 ${row[0].toFixed(1)}% · 예상 석차 약 ${Math.round(n * row[0] / 100)}등 / ${n}명`;
+    }
+
+    function handlePrint(onlySel) {
+      let target = onlySel ? filtered.filter(x => selectedIds.has(x.row.id)) : filtered;
+      if (target.length === 0) { alert("인쇄할 데이터가 없습니다."); return; }
+      if (target.length > 400) {
+        if (!confirm(`인쇄 대상이 ${target.length.toLocaleString()}건입니다. 상위 400건만 출력할까요?`)) return;
+        target = target.slice(0, 400);
+      }
+      const hasGrade = document.getElementById("thFit").style.display !== "none";
+      const now = new Date();
+      document.getElementById("printMetaInfo").textContent = `출력: ${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()} | 총 ${target.length.toLocaleString()}건`;
+      document.getElementById("printFilterSummary").textContent = `${onlySel ? "[선택 항목] " : ""}기준연도 20${st.year} | 지역: ${st.regions.size?[...st.regions].join(", "):"전체"} | 유형: ${st.types.size?[...st.types].join(", "):"전체"}`;
+
+      renderRows(document.getElementById("resultBody"), target, hasGrade);
+      let done = false;
+      const restore = () => { if (done) return; done = true; window.removeEventListener("afterprint", restore); window.removeEventListener("focus", restore); renderTablePage(hasGrade); };
+      window.addEventListener("afterprint", restore);
+      window.addEventListener("focus", restore);
+      window.print();
+    }
+  </script>
+</body>
+</html>

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2028학년도 대입전형 검색기</title>
   <script src="raw_db.js"></script>
+  <script src="ipgyeol_db.js"></script>
   <style id="printOrientationStyle">
     @page {
       size: A4 landscape;
@@ -225,6 +226,31 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .nav-tab {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+    .nav-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
     }
 
     .btn {
@@ -912,10 +938,99 @@
 
     .col-doc,
     .col-intv {
-      min-width: 150px;
-      max-width: 210px;
+      min-width: 140px;
+      max-width: 200px;
       font-size: 12px;
       color: var(--text-muted);
+    }
+
+    .col-ipgyeol {
+      min-width: 108px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .col-comp {
+      min-width: 82px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-size: 12px;
+    }
+
+    .ip-g5 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde047;
+    }
+    html[data-theme="light"] .ip-g5 { color: #b45309; }
+
+    .ip-g9 {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .ip-yr {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+
+    .ip-match-dot {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 4px;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    .ip-match-dot.alias {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .ip-match-dot.dept {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+    html[data-theme="light"] .ip-match-dot.alias { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+    html[data-theme="light"] .ip-match-dot.dept { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+
+    .ip-trend-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12.5px;
+    }
+    .ip-trend-table th,
+    .ip-trend-table td {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .ip-trend-table th {
+      background: var(--bg-table-head);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      position: static;
+    }
+    .ip-trend-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     .cell-clamp {
@@ -1266,6 +1381,10 @@
       .col-univ { color: #0f172a !important; font-weight: 700 !important; }
       .col-dept { color: #1d4ed8 !important; font-weight: 700 !important; }
       .col-doc, .col-intv { color: #334155 !important; }
+      .ip-g5 { color: #b45309 !important; }
+      .ip-g9 { color: #475569 !important; }
+      .ip-yr { background: #f1f5f9 !important; border-color: #94a3b8 !important; color: #334155 !important; }
+      .ip-match-dot { display: none !important; }
 
       .cell-clamp {
         display: none !important;
@@ -1326,6 +1445,10 @@
         </div>
         <p>대학별 모집요강 다중 필터링 · 학과 동의어 확장 검색 · 상담용 인쇄 / PDF 저장 지원</p>
       </div>
+      <nav class="nav-tabs" aria-label="페이지 전환">
+        <a class="nav-tab active" href="index.html">2028 전형요강 (33개교)</a>
+        <a class="nav-tab" href="ipgyeol.html">전국 입결 탐색 (193개교)</a>
+      </nav>
       <div class="header-actions">
         <button class="btn" id="btnThemeToggle" onclick="toggleTheme()" title="다크/라이트 모드 전환">
           ☀️ 라이트 모드
@@ -1468,6 +1591,12 @@
           <button type="button" class="filter-pill" data-csat="no" onclick="setCsatFilter('no')">수능최저 없음</button>
         </div>
 
+        <div class="pill-group" id="ipgyeolPills">
+          <span class="pill-group-title">입결</span>
+          <button type="button" class="filter-pill active" data-ip="all" onclick="setIpgyeolFilter('all')">전체</button>
+          <button type="button" class="filter-pill" data-ip="yes" onclick="setIpgyeolFilter('yes')">입결 매칭됨만</button>
+        </div>
+
         <div class="filter-actions-right">
           <button type="button" class="btn btn-sm" onclick="resetAllFilters()">↺ 필터 전체 초기화</button>
         </div>
@@ -1509,6 +1638,8 @@
               <th class="sortable" onclick="sortBy(3)">전형유형 <span class="sort-ind" id="sort_3"></span></th>
               <th class="sortable" onclick="sortBy(4)">모집단위 <span class="sort-ind" id="sort_4"></span></th>
               <th class="sortable" style="text-align:right;" onclick="sortBy(5)">인원 <span class="sort-ind" id="sort_5"></span></th>
+              <th class="sortable" style="text-align:center;" onclick="sortBy(6)" title="5등급 환산 70%컷 기준 정렬 (괄호 안은 9등급제)">70%컷 <span class="sort-ind" id="sort_6"></span></th>
+              <th class="sortable" style="text-align:right;" onclick="sortBy(7)" title="최근 입결 경쟁률 / 충원합격 인원">경쟁률 <span class="sort-ind" id="sort_7"></span></th>
               <th>전형방법 / 반영비율</th>
               <th>수능최저학력기준</th>
               <th>서류·기타 평가</th>
@@ -1517,7 +1648,7 @@
           </thead>
           <tbody id="resultBody">
             <tr>
-              <td colspan="11" class="empty-state">데이터를 불러오는 중입니다…</td>
+              <td colspan="13" class="empty-state">데이터를 불러오는 중입니다…</td>
             </tr>
           </tbody>
         </table>
@@ -1557,6 +1688,11 @@
         <button type="button" class="btn btn-sm" onclick="closeDetailModal()">✕ 닫기</button>
       </div>
       <div class="modal-body">
+        <div class="detail-box" id="modalIpgyeolBox" style="display:none;">
+          <div class="detail-box-label">최근 입시결과 추이 (2023–2026 수시)</div>
+          <div class="ip-trend-meta" id="modalIpgyeolMeta"></div>
+          <div id="modalIpgyeolTableWrap"></div>
+        </div>
         <div class="detail-box">
           <div class="detail-box-label">전형방법 및 단계별 반영비율</div>
           <div class="detail-box-text" id="modalMethod"></div>
@@ -1803,6 +1939,7 @@
       periods: new Set(),       // empty = all
       types: new Set(),         // empty = all
       csat: "all",              // 'all' | 'yes' | 'no'
+      ipgyeol: "all",           // 'all' | 'yes'
       deptKeyword: "",
       detailKeyword: "",
       useSynonym: true,
@@ -1980,6 +2117,11 @@
           const doc = String(row[8] ?? "").trim();
           const intv = String(row[9] ?? "").trim();
 
+          const ip = (typeof IPGYEOL_MAP !== "undefined" && IPGYEOL_MAP[idx]) ? IPGYEOL_MAP[idx] : null;
+          const ipLatest = ip && ip.y && ip.y.length > 0 ? ip.y[0] : null; // [year, comp, add, g50, g70, g70_5]
+          const ipLatestG70_5 = ipLatest && ipLatest[5] !== null ? ipLatest[5] : null;
+          const ipLatestComp = ipLatest && ipLatest[1] !== null ? ipLatest[1] : null;
+
           return {
             id: idx,
             univ,
@@ -1995,6 +2137,10 @@
             hasCsat: isCsatRequired(csat),
             doc,
             intv,
+            ip,
+            ipLatest,
+            ipLatestG70_5,
+            ipLatestComp,
             searchBlob: `${univ} ${period} ${track} ${type} ${dept} ${method} ${csat} ${doc} ${intv}`.toLowerCase()
           };
         });
@@ -2002,8 +2148,10 @@
       const univSet = new Set(ALL_ROWS.map(r => r.univ).filter(Boolean));
       ALL_UNIVS = Array.from(univSet).sort((a, b) => a.localeCompare(b, "ko-KR"));
 
+      const matchedIpCount = ALL_ROWS.filter(r => r.ip).length;
       document.getElementById("dbStatusPill").textContent =
-        `DB ${ALL_ROWS.length.toLocaleString()}건 · ${ALL_UNIVS.length}개 대학`;
+        `DB ${ALL_ROWS.length.toLocaleString()}건 · ${ALL_UNIVS.length}개 대학` +
+        (matchedIpCount > 0 ? ` · 입결 ${matchedIpCount.toLocaleString()}건 연결` : "");
       document.getElementById("lblTotalScope").textContent =
         `(전체 ${ALL_ROWS.length.toLocaleString()}건)`;
 
@@ -2241,6 +2389,15 @@
       applyFilters();
     }
 
+    function setIpgyeolFilter(val) {
+      state.ipgyeol = val;
+      document.querySelectorAll("#ipgyeolPills .filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.ip === val);
+      });
+      state.page = 1;
+      applyFilters();
+    }
+
     function resetAllFilters() {
       state.selectedUnivs.clear();
       state.periods.clear();
@@ -2261,6 +2418,10 @@
       syncUnivUI();
       syncPillGroup("#periodPills", "period", state.periods);
       syncPillGroup("#typePills", "type", state.types);
+      state.ipgyeol = "all";
+      document.querySelectorAll("#ipgyeolPills .filter-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.ip === "all");
+      });
       setCsatFilter("all");
       updateSortIndicators();
       applyFilters();
@@ -2306,6 +2467,9 @@
         // 4) 수능최저학력기준 여부 필터
         if (state.csat === "yes" && !row.hasCsat) return false;
         if (state.csat === "no" && row.hasCsat) return false;
+
+        // 4-1) 입결 매칭 여부 필터
+        if (state.ipgyeol === "yes" && !row.ip) return false;
 
         // 5) 모집단위 키워드 및 동의어 검색
         if (deptSpec.expandedList.length > 0) {
@@ -2367,7 +2531,7 @@
     }
 
     function updateSortIndicators() {
-      [0, 1, 2, 3, 4, 5].forEach(c => {
+      [0, 1, 2, 3, 4, 5, 6, 7].forEach(c => {
         const el = document.getElementById("sort_" + c);
         if (!el) return;
         if (state.sortCol === c) el.textContent = state.sortAsc ? "▲" : "▼";
@@ -2378,13 +2542,21 @@
     function sortFilteredRows() {
       const col = state.sortCol;
       const dir = state.sortAsc ? 1 : -1;
-      const keyMap = ["univ", "period", "track", "type", "dept", "capaNum"];
+      const keyMap = ["univ", "period", "track", "type", "dept", "capaNum", "ipLatestG70_5", "ipLatestComp"];
       const key = keyMap[col];
 
       filteredRows.sort((a, b) => {
         if (col === 5) {
           const va = a.capaNum ?? -1;
           const vb = b.capaNum ?? -1;
+          return (va - vb) * dir;
+        }
+        if (col === 6 || col === 7) {
+          const va = a[key];
+          const vb = b[key];
+          if (va === null && vb === null) return 0;
+          if (va === null) return 1;
+          if (vb === null) return -1;
           return (va - vb) * dir;
         }
         return String(a[key]).localeCompare(String(b[key]), "ko-KR") * dir;
@@ -2461,7 +2633,7 @@
       if (slice.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="11" class="empty-state">
+            <td colspan="13" class="empty-state">
               조건에 일치하는 대입전형 데이터가 없습니다. 필터를 조정해 보세요.
             </td>
           </tr>`;
@@ -2496,6 +2668,28 @@
           ? `<span class="csat-tag yes">최저있음</span>`
           : `<span class="csat-tag no">최저없음</span>`;
 
+        const ip = row.ip;
+        const ipL = row.ipLatest;
+        let cutHtml = `<span style="color:var(--text-faint);">-</span>`;
+        let compHtml = `<span style="color:var(--text-faint);">-</span>`;
+        let ipTitle = "";
+
+        if (ip && ipL) {
+          const [yr, comp, add, g50, g70, g70_5] = ipL;
+          const matchBadge = ip.q === "alias"
+            ? `<span class="ip-match-dot alias">연결</span>`
+            : (ip.q === "dept" ? `<span class="ip-match-dot dept">유사</span>` : "");
+          const matchText = ip.q === "exact" ? "정확 일치" : (ip.q === "alias" ? "전형명 연결" : "학과명 유사");
+          ipTitle = `[${yr} 입결 · ${matchText}] ${ip.u} / ${ip.t} / ${ip.d}`;
+          const g5Txt = g70_5 !== null ? g70_5.toFixed(2) : "-";
+          const g9Txt = g70 !== null ? `9등급 ${g70.toFixed(2)}` : (g50 !== null ? `50% ${g50.toFixed(2)}` : "등급 미공개");
+          cutHtml = `<span class="ip-yr">'${String(yr).slice(2)}</span><span class="ip-g5">${g5Txt}</span>${matchBadge}<span class="ip-g9">${g9Txt}</span>`;
+
+          const cTxt = comp !== null ? `${comp}:1` : "-";
+          const aTxt = add !== null ? `추합 ${add}` : "";
+          compHtml = `<div>${cTxt}</div><span class="ip-g9">${aTxt}</span>`;
+        }
+
         tr.innerHTML = `
           <td class="col-check">
             <input type="checkbox" ${isChecked ? "checked" : ""} onclick="toggleRowSelection(${row.id}, event)">
@@ -2506,6 +2700,8 @@
           <td class="col-type"><span class="type-badge ${typeCls}">${escapeHtml(typeText)}</span></td>
           <td class="col-dept">${highlightMatches(row.dept, highlightTerms)}</td>
           <td class="col-capa">${escapeHtml(row.capaText)}</td>
+          <td class="col-ipgyeol" title="${escapeHtml(ipTitle)}">${cutHtml}</td>
+          <td class="col-comp" title="${escapeHtml(ipTitle)}">${compHtml}</td>
           <td class="col-method" title="${escapeHtml(row.method)}">
             <span class="cell-clamp">${escapeHtml(row.method || "-")}</span>
             <span class="print-full-text">${escapeHtml(row.method || "-")}</span>
@@ -2606,6 +2802,43 @@
         <span class="db-pill">모집인원: ${escapeHtml(row.capaText)}</span>
       `;
       document.getElementById("modalTitle").textContent = `[${row.univ}] ${row.track} · ${row.dept}`;
+
+      const ipBox = document.getElementById("modalIpgyeolBox");
+      if (row.ip && row.ip.y && row.ip.y.length > 0) {
+        const matchLabel = row.ip.q === "exact"
+          ? "정확 일치"
+          : (row.ip.q === "alias" ? "전형명 연결(개편·약칭 매칭)" : "학과명 유사 매칭");
+        document.getElementById("modalIpgyeolMeta").textContent =
+          `매칭 기준: ${matchLabel} — ${row.ip.u} · ${row.ip.t} · ${row.ip.d}`;
+        const rowsHtml = row.ip.y.map(([yr, comp, add, g50, g70, g70_5]) => `
+          <tr>
+            <td><strong>${yr}</strong></td>
+            <td>${comp !== null ? comp + ":1" : "-"}</td>
+            <td>${add !== null ? add + "명" : "-"}</td>
+            <td>${g50 !== null ? g50.toFixed(2) : "-"}</td>
+            <td>${g70 !== null ? g70.toFixed(2) : "-"}</td>
+            <td><strong class="ip-g5">${g70_5 !== null ? g70_5.toFixed(2) : "-"}</strong></td>
+          </tr>
+        `).join("");
+        document.getElementById("modalIpgyeolTableWrap").innerHTML = `
+          <table class="ip-trend-table">
+            <thead>
+              <tr>
+                <th>연도</th>
+                <th>경쟁률</th>
+                <th>추합</th>
+                <th>50%컷(9등급)</th>
+                <th>70%컷(9등급)</th>
+                <th>70%컷(5등급환산)</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>`;
+        ipBox.style.display = "block";
+      } else {
+        ipBox.style.display = "none";
+      }
+
       document.getElementById("modalMethod").textContent = row.method || "전형방법 정보가 없습니다.";
       document.getElementById("modalCsat").textContent = row.csat || "수능최저학력기준 없음";
       document.getElementById("modalDoc").textContent = row.doc || "해당없음";
