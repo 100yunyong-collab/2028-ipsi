@@ -1235,6 +1235,343 @@
     }
 
     /* ==========================================================================
+       7-2. View Switcher & 4-Quadrant Analysis Board
+       ========================================================================== */
+    .view-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .view-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .view-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .quadrant-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quadrant-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .q-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 2px solid transparent;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .q-legend-chip.q-gyogwa { border-color: #ef4444; }
+    .q-legend-chip.q-hakjong { border-color: #3b82f6; }
+    .q-legend-chip.q-nonsul { border-color: #eab308; }
+    .q-legend-chip.q-silgi { border-color: #a855f7; }
+    .q-legend-chip.q-etc { border-color: #64748b; }
+
+    .quadrant-axis-wrap {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr) 28px;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: stretch;
+    }
+
+    .q-axis-top,
+    .q-axis-bottom {
+      grid-column: 2;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      padding: 3px 0;
+    }
+
+    .q-axis-left,
+    .q-axis-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      writing-mode: vertical-rl;
+      letter-spacing: 0.14em;
+    }
+
+    .q-axis-left { grid-column: 1; grid-row: 2; }
+    .q-axis-right { grid-column: 3; grid-row: 2; }
+    .q-axis-bottom { grid-row: 3; }
+
+    .quadrant-board {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background: var(--border-strong);
+      gap: 2px;
+      border: 2px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .quadrant-cell {
+      background: var(--bg-surface);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 220px;
+    }
+
+    .quadrant-cell-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .quadrant-cell-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quadrant-cell-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .quadrant-cell-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .q-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 7px;
+      align-content: start;
+    }
+
+    .q-card {
+      text-align: left;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .q-card:hover {
+      transform: translateY(-1px);
+      background: var(--bg-hover);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .q-card.q-gyogwa { border-color: #ef4444; }
+    .q-card.q-hakjong { border-color: #3b82f6; }
+    .q-card.q-nonsul { border-color: #eab308; }
+    .q-card.q-silgi { border-color: #a855f7; }
+    .q-card.q-etc { border-color: #64748b; }
+
+    .q-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .q-card-univ {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .q-card-type {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .q-card.q-gyogwa .q-card-type { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .q-card.q-hakjong .q-card-type { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+    .q-card.q-nonsul .q-card-type { background: rgba(234, 179, 8, 0.18); color: #facc15; }
+    .q-card.q-silgi .q-card-type { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+    .q-card.q-etc .q-card-type { background: rgba(100, 116, 139, 0.2); color: #94a3b8; }
+
+    [data-theme="light"] .q-card.q-gyogwa .q-card-type { color: #b91c1c; }
+    [data-theme="light"] .q-card.q-hakjong .q-card-type { color: #1d4ed8; }
+    [data-theme="light"] .q-card.q-nonsul .q-card-type { color: #a16207; }
+    [data-theme="light"] .q-card.q-silgi .q-card-type { color: #7e22ce; }
+    [data-theme="light"] .q-card.q-etc .q-card-type { color: #334155; }
+
+    .q-card-track {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+
+    .q-card-summary {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .q-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-top: 2px;
+      padding-top: 3px;
+      border-top: 1px solid var(--border);
+    }
+
+    .q-empty {
+      font-size: 12px;
+      color: var(--text-faint);
+      text-align: center;
+      padding: 28px 10px;
+      grid-column: 1 / -1;
+    }
+
+    .q-dept-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    .q-dept-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) auto auto minmax(0, 1.6fr);
+      gap: 8px;
+      align-items: center;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-size: 12.5px;
+    }
+
+    .q-dept-item:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .q-dept-name {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .q-dept-capa {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .q-dept-csat {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .quadrant-board {
+        grid-template-columns: 1fr;
+      }
+      .quadrant-axis-wrap {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .q-axis-left, .q-axis-right { display: none; }
+      .q-axis-top, .q-axis-bottom, .quadrant-board { grid-column: 1; }
+      .q-dept-item { grid-template-columns: 1fr auto; }
+      .q-dept-csat { grid-column: 1 / -1; }
+    }
+
+    /* ==========================================================================
        8. Print / PDF Counseling Sheet CSS
        ========================================================================== */
     .print-only-header {
@@ -1422,6 +1759,73 @@
         background: #fef08a !important;
         color: #0f172a !important;
       }
+
+      /* 4분면 인쇄 레이아웃 */
+      body.print-quadrant .table-card {
+        display: none !important;
+      }
+      body.print-quadrant .quadrant-section {
+        display: flex !important;
+        gap: 6px !important;
+      }
+      body.print-quadrant .quadrant-meta-bar {
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        padding: 4px 8px !important;
+        font-size: 7.5pt !important;
+      }
+      body.print-quadrant .q-legend-chip {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 7pt !important;
+        padding: 1px 6px !important;
+      }
+      body.print-quadrant .quadrant-axis-wrap {
+        grid-template-columns: 18px minmax(0, 1fr) 18px !important;
+        gap: 3px !important;
+      }
+      body.print-quadrant .q-axis-top,
+      body.print-quadrant .q-axis-bottom,
+      body.print-quadrant .q-axis-left,
+      body.print-quadrant .q-axis-right {
+        color: #0f172a !important;
+        font-size: 8.5pt !important;
+      }
+      body.print-quadrant .quadrant-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        border: 1.5px solid #334155 !important;
+        background: #334155 !important;
+        gap: 1.5px !important;
+      }
+      body.print-quadrant .quadrant-cell {
+        background: #ffffff !important;
+        padding: 6px !important;
+        gap: 5px !important;
+        min-height: 0 !important;
+        break-inside: avoid !important;
+      }
+      body.print-quadrant .quadrant-cell-title,
+      body.print-quadrant .q-card-univ {
+        color: #0f172a !important;
+      }
+      body.print-quadrant .q-card-grid {
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)) !important;
+        gap: 4px !important;
+      }
+      body.print-quadrant .q-card {
+        background: #ffffff !important;
+        padding: 3px 5px !important;
+        border-width: 1.5px !important;
+        border-radius: 5px !important;
+        gap: 1px !important;
+        break-inside: avoid !important;
+      }
+      body.print-quadrant .q-card-univ { font-size: 7.3pt !important; }
+      body.print-quadrant .q-card-track { font-size: 6.4pt !important; color: #334155 !important; }
+      body.print-quadrant .q-card-summary { font-size: 6pt !important; color: #475569 !important; -webkit-line-clamp: 2; }
+      body.print-quadrant .q-card-foot { font-size: 5.8pt !important; color: #64748b !important; border-top-color: #e2e8f0 !important; }
+      body.print-quadrant .q-card-type { display: none !important; }
     }
 
     @media (max-width: 1024px) {
@@ -1614,6 +2018,10 @@
         <div class="breakdown-chips" id="typeBreakdown"></div>
       </div>
       <div class="status-right">
+        <div class="view-switch" role="tablist" aria-label="보기 모드 전환">
+          <button type="button" class="view-btn active" id="btnViewTable" onclick="setViewMode('table')">표 보기</button>
+          <button type="button" class="view-btn" id="btnViewQuadrant" onclick="setViewMode('quadrant')">4분면 보기</button>
+        </div>
         <div class="selection-bar" id="selectionBar">
           <span>상담 선택 <strong id="lblSelectedCount" style="color:var(--accent);">0</strong>건</span>
           <button type="button" class="btn btn-sm" id="btnToggleSelectedOnly" onclick="toggleSelectedOnly()" disabled>선택만 보기</button>
@@ -1672,6 +2080,58 @@
       </div>
     </section>
 
+    <!-- 4분면 분석 보기 (수시 전형 자동 분류) -->
+    <section class="quadrant-section" id="quadrantSection" style="display:none;">
+      <div class="quadrant-meta-bar">
+        <div class="q-legend">
+          <span style="font-weight:700; color:var(--text-primary);">전형유형 테두리:</span>
+          <span class="q-legend-chip q-gyogwa">교과</span>
+          <span class="q-legend-chip q-hakjong">종합</span>
+          <span class="q-legend-chip q-nonsul">논술</span>
+          <span class="q-legend-chip q-silgi">실기</span>
+          <span class="q-legend-chip q-etc">기타</span>
+        </div>
+        <div id="lblQuadrantInfo" style="font-weight:600;">수시 전형 자동 집계 중…</div>
+      </div>
+
+      <div class="quadrant-axis-wrap">
+        <div class="q-axis-top">▲ 수능최저 O</div>
+        <div class="q-axis-left">일괄 전형</div>
+        <div class="quadrant-board">
+          <div class="quadrant-cell" id="quadQ2">
+            <div class="quadrant-cell-head">
+              <div class="quadrant-cell-title">2사분면 · 최저 O · 일괄 <span class="quadrant-cell-sub">(전략적 지원)</span></div>
+              <span class="quadrant-cell-count" id="qCountQ2">0개</span>
+            </div>
+            <div class="q-card-grid" id="qGridQ2"></div>
+          </div>
+          <div class="quadrant-cell" id="quadQ1">
+            <div class="quadrant-cell-head">
+              <div class="quadrant-cell-title">1사분면 · 최저 O · 면접 <span class="quadrant-cell-sub">(최저+면접 대비)</span></div>
+              <span class="quadrant-cell-count" id="qCountQ1">0개</span>
+            </div>
+            <div class="q-card-grid" id="qGridQ1"></div>
+          </div>
+          <div class="quadrant-cell" id="quadQ3">
+            <div class="quadrant-cell-head">
+              <div class="quadrant-cell-title">3사분면 · 최저 X · 일괄 <span class="quadrant-cell-sub">(서류/교과 중심)</span></div>
+              <span class="quadrant-cell-count" id="qCountQ3">0개</span>
+            </div>
+            <div class="q-card-grid" id="qGridQ3"></div>
+          </div>
+          <div class="quadrant-cell" id="quadQ4">
+            <div class="quadrant-cell-head">
+              <div class="quadrant-cell-title">4사분면 · 최저 X · 면접 <span class="quadrant-cell-sub">(면접 역량 중심)</span></div>
+              <span class="quadrant-cell-count" id="qCountQ4">0개</span>
+            </div>
+            <div class="q-card-grid" id="qGridQ4"></div>
+          </div>
+        </div>
+        <div class="q-axis-right">면접 전형</div>
+        <div class="q-axis-bottom">▼ 수능최저 X</div>
+      </div>
+    </section>
+
     <footer class="app-footer-screen" style="text-align:center; font-size:12px; color:var(--text-faint); padding-top:4px;">
       행 클릭 시 전형요강 상세 모달 확인 · 체크박스로 관심 전형 선택 후 [선택 인쇄/PDF] 활용 가능
     </footer>
@@ -1716,6 +2176,27 @@
           <button type="button" class="btn btn-sm" id="btnModalNext" onclick="stepModal(1)">다음 전형 ▶</button>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="btnModalSelect" onclick="toggleModalRowSelection()">상담 선택에 담기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4분면 카드 클릭 시 전형별 모집단위 목록 모달 -->
+  <div class="modal-overlay" id="quadrantModal" onclick="closeQuadrantModal(event)">
+    <div class="modal-card" onclick="event.stopPropagation()" style="max-width:780px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-badges" id="qModalBadges"></div>
+          <h2 id="qModalTitle">전형별 모집단위 목록</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeQuadrantModal()">✕ 닫기</button>
+      </div>
+      <div class="modal-body">
+        <div id="qModalMeta" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"></div>
+        <div class="q-dept-list" id="qModalList"></div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:12px; color:var(--text-muted);">항목을 클릭하면 4개년 입결 및 상세 요강을 확인할 수 있습니다.</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeQuadrantModal()">닫기</button>
       </div>
     </div>
   </div>
@@ -1903,6 +2384,7 @@
     ];
 
     const QUICK_MAJORS = [
+      { label: "의치약한수", query: "의치한수" },
       { label: "의대", query: "의예" },
       { label: "치·한·수", query: "치의, 한의, 수의" },
       { label: "약학", query: "약학" },
@@ -1917,6 +2399,7 @@
     ];
 
     const UNIV_PRESETS = [
+      { label: "주요 15개교", univs: ["서울대", "연세대", "고려대", "서강대", "성균관대", "한양대", "중앙대", "경희대", "한국외국어대", "서울시립대", "이화여대", "건국대", "동국대", "홍익대(서울)", "숙명여대"] },
       { label: "SKY", univs: ["서울대", "연세대", "고려대"] },
       { label: "서성한", univs: ["서강대", "성균관대", "한양대"] },
       { label: "중경외시", univs: ["중앙대", "경희대", "한국외국어대", "서울시립대"] },
@@ -1950,8 +2433,11 @@
       sortAsc: true,
       page: 1,
       pageSize: 100,
-      modalIndex: -1
+      modalIndex: -1,
+      viewMode: "table"
     };
+
+    let quadrantCardsCache = [];
 
     let debounceTimer = null;
 
@@ -2494,6 +2980,206 @@
 
       renderStatusBar();
       renderTablePage(deptSpec.highlightTerms);
+      if (state.viewMode === "quadrant") {
+        renderQuadrantView();
+      }
+    }
+
+    /* ========================================================================
+       10-2. 4-Quadrant Analysis View Mode (수시 전형 자동 분류)
+       ======================================================================== */
+    function setViewMode(mode) {
+      state.viewMode = mode === "quadrant" ? "quadrant" : "table";
+      const isQuad = state.viewMode === "quadrant";
+      document.getElementById("btnViewTable").classList.toggle("active", !isQuad);
+      document.getElementById("btnViewQuadrant").classList.toggle("active", isQuad);
+
+      const tableCard = document.querySelector(".table-card");
+      const quadSec = document.getElementById("quadrantSection");
+      if (tableCard) tableCard.style.display = isQuad ? "none" : "";
+      if (quadSec) quadSec.style.display = isQuad ? "flex" : "none";
+
+      if (isQuad) renderQuadrantView();
+    }
+
+    function getQuadrantTypeClass(typeStr) {
+      const s = String(typeStr || "");
+      if (s.includes("교과")) return "q-gyogwa";
+      if (s.includes("학종") || s.includes("종합")) return "q-hakjong";
+      if (s.includes("논술")) return "q-nonsul";
+      if (s.includes("실기")) return "q-silgi";
+      return "q-etc";
+    }
+
+    function getQuadrantTypeShort(typeStr) {
+      const s = String(typeStr || "");
+      if (s.includes("교과")) return "교과";
+      if (s.includes("학종") || s.includes("종합")) return "종합";
+      if (s.includes("논술")) return "논술";
+      if (s.includes("실기")) return "실기";
+      return "기타";
+    }
+
+    function hasInterviewFlag(row) {
+      const combined = `${row.method || ""} ${row.intv || ""}`;
+      if (!combined.includes("면접")) return false;
+      // "면접 없음" / "면접 미실시" 같은 부정 표기만 있는 경우는 일괄로 처리
+      const cleaned = combined.replace(/면접\s*(없음|미실시|미반영|해당없음)/g, "");
+      return cleaned.includes("면접");
+    }
+
+    function summarizeCsatShort(csatStr) {
+      const s = String(csatStr || "").trim().replace(/\s+/g, " ");
+      if (!s) return "";
+      const m = s.match(/(\d개\s*영역?\s*합\s*\d+|\d합\s*\d+|\d개\s*\d등급|\d등급\s*이내)/);
+      if (m) return m[0];
+      return s.length > 30 ? s.slice(0, 30) + "…" : s;
+    }
+
+    function summarizeMethodShort(row, isIv) {
+      const m = String(row.method || "").replace(/\s+/g, " ").trim();
+      if (!isIv) {
+        if (m.includes("논술")) return m.length > 32 ? m.slice(0, 32) + "…" : m;
+        return m.length > 26 ? m.slice(0, 26) + "…" : (m || "일괄선발");
+      }
+      const match = m.match(/(1단계[^·,\n]{0,24}|면접\s*\d+%?)/);
+      if (match) return m.length > 34 ? m.slice(0, 34) + "…" : m;
+      return "면접 포함";
+    }
+
+    function renderQuadrantView() {
+      let susiCount = 0;
+      const groups = new Map();
+      for (let fi = 0; fi < filteredRows.length; fi++) {
+        const row = filteredRows[fi];
+        if (!String(row.period || "").includes("수시")) continue;
+        susiCount++;
+        const isMin = !!row.hasCsat;
+        const isIv = hasInterviewFlag(row);
+        const key = `${row.univ}||${row.track}||${row.type}||${isMin ? 1 : 0}||${isIv ? 1 : 0}`;
+        if (!groups.has(key)) {
+          groups.set(key, {
+            univ: row.univ,
+            track: row.track,
+            type: row.type,
+            hasCsat: isMin,
+            hasInterview: isIv,
+            rows: [],
+            filteredIndices: [],
+            capaSum: 0,
+            sampleCsat: row.csat || "",
+            sampleMethod: summarizeMethodShort(row, isIv),
+            ipCount: 0
+          });
+        }
+        const g = groups.get(key);
+        g.rows.push(row);
+        g.filteredIndices.push(fi);
+        if (row.capaNum !== null) g.capaSum += row.capaNum;
+        if (row.ip) g.ipCount++;
+      }
+      const nonSusiCount = filteredRows.length - susiCount;
+
+      const buckets = { Q1: [], Q2: [], Q3: [], Q4: [] };
+      const typeOrder = { "교과": 0, "학종": 1, "논술": 2, "실기": 3, "기타": 4 };
+      const allCards = Array.from(groups.values()).sort((a, b) => {
+        const to = (typeOrder[getQuadrantTypeShort(a.type)] ?? 9) - (typeOrder[getQuadrantTypeShort(b.type)] ?? 9);
+        if (to !== 0) return to;
+        const uo = a.univ.localeCompare(b.univ, "ko-KR");
+        if (uo !== 0) return uo;
+        return a.track.localeCompare(b.track, "ko-KR");
+      });
+
+      quadrantCardsCache = allCards;
+      allCards.forEach((card, cardIdx) => {
+        card._idx = cardIdx;
+        if (card.hasCsat && card.hasInterview) buckets.Q1.push(card);
+        else if (card.hasCsat && !card.hasInterview) buckets.Q2.push(card);
+        else if (!card.hasCsat && !card.hasInterview) buckets.Q3.push(card);
+        else buckets.Q4.push(card);
+      });
+
+      const infoParts = [`수시 전형 카드 ${allCards.length.toLocaleString()}개 (${susiCount.toLocaleString()}개 모집단위 집계)`];
+      if (nonSusiCount > 0) infoParts.push(`정시·기타 ${nonSusiCount.toLocaleString()}건 제외`);
+      document.getElementById("lblQuadrantInfo").textContent = infoParts.join(" · ");
+
+      ["Q1", "Q2", "Q3", "Q4"].forEach(qKey => {
+        const list = buckets[qKey];
+        document.getElementById("qCount" + qKey).textContent = `${list.length}개`;
+        const grid = document.getElementById("qGrid" + qKey);
+        if (list.length === 0) {
+          grid.innerHTML = `<div class="q-empty">조건에 해당하는 전형이 없습니다.</div>`;
+          return;
+        }
+        grid.innerHTML = list.map(c => {
+          const tCls = getQuadrantTypeClass(c.type);
+          const tShort = getQuadrantTypeShort(c.type);
+          const summaryLine = c.hasCsat
+            ? (summarizeCsatShort(c.sampleCsat) || "수능최저 있음")
+            : c.sampleMethod;
+          const deptText = c.rows.length === 1 ? c.rows[0].dept : `${c.rows.length}개 모집단위`;
+          const capaText = c.capaSum > 0 ? `${c.capaSum.toLocaleString()}명` : "인원 확인";
+          return `
+            <button type="button" class="q-card ${tCls}" onclick="openQuadrantModal(${c._idx})">
+              <div class="q-card-top">
+                <span class="q-card-univ">${escapeHtml(c.univ)}</span>
+                <span class="q-card-type">${escapeHtml(tShort)}</span>
+              </div>
+              <div class="q-card-track">${escapeHtml(c.track)}</div>
+              <div class="q-card-summary">${escapeHtml(summaryLine)}</div>
+              <div class="q-card-foot">
+                <span>${escapeHtml(deptText.length > 14 ? deptText.slice(0, 14) + "…" : deptText)}</span>
+                <span>${escapeHtml(capaText)}</span>
+              </div>
+            </button>`;
+        }).join("");
+      });
+    }
+
+    function openQuadrantModal(cardIdx) {
+      const card = quadrantCardsCache[cardIdx];
+      if (!card) return;
+      const tCls = getTypeBadgeClass(card.type);
+      const tLabel = getTypeLabel(card.type);
+      const csatTag = card.hasCsat
+        ? `<span class="csat-tag yes">수능최저 O</span>`
+        : `<span class="csat-tag no">수능최저 X</span>`;
+      const ivTag = card.hasInterview
+        ? `<span class="period-badge">면접 포함</span>`
+        : `<span class="period-badge">일괄 선발</span>`;
+
+      document.getElementById("qModalBadges").innerHTML = `
+        <span class="type-badge ${tCls}">${escapeHtml(tLabel)}</span>
+        ${csatTag} ${ivTag}
+        <span class="db-pill">${card.rows.length}개 모집단위 · ${card.capaSum.toLocaleString()}명</span>
+      `;
+      document.getElementById("qModalTitle").textContent = `[${card.univ}] ${card.track}`;
+      document.getElementById("qModalMeta").textContent =
+        card.ipCount > 0
+          ? `입결 매칭 ${card.ipCount} / ${card.rows.length}개 모집단위 (클릭 시 4개년 추이 확인)`
+          : "클릭 시 전형방법 · 수능최저 · 면접 세부 내용을 확인할 수 있습니다.";
+
+      document.getElementById("qModalList").innerHTML = card.rows.map((r, i) => {
+        const fi = card.filteredIndices[i];
+        const ipBadge = r.ipLatestG70_5 !== null
+          ? `<span class="ip-g5" style="font-size:11.5px; font-weight:700; white-space:nowrap;">70%컷 ${r.ipLatestG70_5.toFixed(2)}</span>`
+          : `<span style="font-size:11px; color:var(--text-faint); white-space:nowrap;">입결 -</span>`;
+        const csatLine = r.hasCsat ? summarizeCsatShort(r.csat) : "최저 없음";
+        return `
+          <div class="q-dept-item" onclick="closeQuadrantModal(); openDetailModal(${fi});">
+            <span class="q-dept-name">${escapeHtml(r.dept)}</span>
+            <span class="q-dept-capa">${escapeHtml(r.capaText)}</span>
+            ${ipBadge}
+            <span class="q-dept-csat" title="${escapeHtml(r.csat || '')}">${escapeHtml(csatLine)}</span>
+          </div>`;
+      }).join("");
+
+      document.getElementById("quadrantModal").classList.add("open");
+    }
+
+    function closeQuadrantModal(event) {
+      if (event && event.target && event.target.id !== "quadrantModal") return;
+      document.getElementById("quadrantModal").classList.remove("open");
     }
 
     function renderSynonymPreview(spec) {
@@ -2898,6 +3584,28 @@
     }
 
     function handlePrint(onlySelected) {
+      const isQuadPrint = state.viewMode === "quadrant" && !onlySelected;
+      if (isQuadPrint) {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        document.getElementById("printMetaDate").textContent = `출력일시: ${dateStr}`;
+        document.getElementById("printFilterSummary").textContent = buildFilterSummaryText(false) + " [4분면 보기]";
+        document.getElementById("printCountSummary").textContent = document.getElementById("lblQuadrantInfo").textContent;
+        document.body.classList.add("print-quadrant");
+        let restored = false;
+        const restoreQuad = () => {
+          if (restored) return;
+          restored = true;
+          document.body.classList.remove("print-quadrant");
+          window.removeEventListener("afterprint", restoreQuad);
+          window.removeEventListener("focus", restoreQuad);
+        };
+        window.addEventListener("afterprint", restoreQuad);
+        window.addEventListener("focus", restoreQuad);
+        window.print();
+        return;
+      }
+
       let targetRows = onlySelected
         ? ALL_ROWS.filter(r => selectedRowIds.has(r.id))
         : filteredRows;
